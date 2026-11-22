@@ -14,6 +14,7 @@ export default function MapaRessonancia3D() {
   const meshRef = useRef(null);
   const bolaHolograficaMeshRef = useRef(null);
   const avatarGroupRef = useRef(null);
+  const vegatocnyxGroupRef = useRef(null);
   const armScannerGroupRef = useRef(null);
   const esferasLinks3DRef = useRef([]);
 
@@ -52,6 +53,11 @@ export default function MapaRessonancia3D() {
   const [mostrarOverlayRobotoc, setMostrarOverlayRobotoc] = useState(false);
   const [arquiteturaAberta, setArquiteturaAberta] = useState(false);
   const [nuvemSelecionada, setNuvemSelecionada] = useState('google');
+
+  // Novos Estados Futuristas (Robotoc & Vegatocnyx 3D + Câmera/Pulso RM)
+  const [unidadeAtiva, setUnidadeAtiva] = useState('dupla'); // 'dupla' | 'robotoc' | 'vegatocnyx'
+  const [focoCamera, setFocoCamera] = useState('padrao'); // 'padrao' | 'rm' | 'mascotes'
+  const [pulsoCampoAtivo, setPulsoCampoAtivo] = useState(true);
 
   // CONTROLE DE PAINÉIS
   const [painelPacienteAberto, setPainelPacienteAberto] = useState(true);
@@ -104,7 +110,7 @@ export default function MapaRessonancia3D() {
     }
   };
 
-  // --- CENA THREE.JS COMPLETA: CÓDIGO DA RM 3D UNIFICADO COM O DATA CENTER E ROBOTOC ---
+  // --- CENA THREE.JS COMPLETA: CÓDIGO DA RM 3D UNIFICADO COM O DATA CENTER, ROBOTOC & VEGATOCNYX ---
   useEffect(() => {
     if (!mountRef.current) return;
 
@@ -124,20 +130,24 @@ export default function MapaRessonancia3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mountRef.current.appendChild(renderer.domElement);
 
-    // ILUMINAÇÃO DATA CENTER + MEDICA
-    const greenLight = new THREE.PointLight(0x10b981, 4, 100);
+    // ILUMINAÇÃO DATA CENTER + MEDICA + VEGATOCNYX
+    const greenLight = new THREE.PointLight(0x10b981, 4.2, 100);
     greenLight.position.set(-3, 3, 3);
     scene.add(greenLight);
 
-    const cyanLight = new THREE.PointLight(0x00f0ff, 4, 100);
+    const cyanLight = new THREE.PointLight(0x00f0ff, 4.2, 100);
     cyanLight.position.set(3, -3, 3);
     scene.add(cyanLight);
+
+    const blueVegaLight = new THREE.PointLight(0x38bdf8, 3.6, 100);
+    blueVegaLight.position.set(-1.5, 4, 4);
+    scene.add(blueVegaLight);
 
     const redAlertLight = new THREE.PointLight(0xff0055, realceInflamatorio ? 6 : 1, 100);
     redAlertLight.position.set(0, 0, 2);
     scene.add(redAlertLight);
 
-    scene.add(new THREE.AmbientLight(0x0f172a, 2.0));
+    scene.add(new THREE.AmbientLight(0x0f172a, 2.1));
 
     // 🏬 ESTRUTURA 3D DO DATA CENTER GIGANTESCO DE DADOS
     const dataCenterGroup = new THREE.Group();
@@ -171,20 +181,50 @@ export default function MapaRessonancia3D() {
 
     scene.add(dataCenterGroup);
 
+    // Partículas de Campo Magnético / Ondas de Rádio
+    const fieldParticleCount = 130;
+    const fieldPositions = new Float32Array(fieldParticleCount * 3);
+    for (let i = 0; i < fieldParticleCount * 3; i += 3) {
+      fieldPositions[i] = (Math.random() - 0.5) * 14;
+      fieldPositions[i + 1] = (Math.random() - 0.5) * 8;
+      fieldPositions[i + 2] = (Math.random() - 0.5) * 10;
+    }
+    const fieldGeo = new THREE.BufferGeometry();
+    fieldGeo.setAttribute('position', new THREE.BufferAttribute(fieldPositions, 3));
+    const fieldMat = new THREE.PointsMaterial({
+      color: realceInflamatorio ? 0xff0055 : 0x38bdf8,
+      size: 0.06,
+      transparent: true,
+      opacity: 0.65
+    });
+    const fieldParticles = new THREE.Points(fieldGeo, fieldMat);
+    scene.add(fieldParticles);
+
     // 🧠 MESH DA RESSONÂNCIA MAGNÉTICA 3D (TORUS KNOT CENTRAL)
     const geometry = new THREE.TorusKnotGeometry(1.2, 0.35, 128, 32);
     const material = new THREE.MeshStandardMaterial({
       color: realceInflamatorio ? 0xff0055 : 0x10b981,
       wireframe: true,
       emissive: realceInflamatorio ? 0x990033 : 0x059669,
-      emissiveIntensity: 0.6,
+      emissiveIntensity: 0.65,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.88
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(0, 0, 0);
     meshRef.current = mesh;
     scene.add(mesh);
+
+    // Anel de ressonância ao redor do modelo central
+    const rmHaloGeo = new THREE.TorusGeometry(1.75, 0.025, 16, 100);
+    const rmHaloMat = new THREE.MeshBasicMaterial({
+      color: realceInflamatorio ? 0xff0055 : 0x38bdf8,
+      transparent: true,
+      opacity: 0.45
+    });
+    const rmHaloMesh = new THREE.Mesh(rmHaloGeo, rmHaloMat);
+    rmHaloMesh.rotation.x = Math.PI / 3;
+    scene.add(rmHaloMesh);
 
     // BOLA HOLOGRÁFICA PRINCIPAL
     const bolaGeometry = new THREE.IcosahedronGeometry(0.8, 3);
@@ -206,8 +246,8 @@ export default function MapaRessonancia3D() {
     esferasLinks3DRef.current = [];
     links3D.forEach((linkItem) => {
       const orbGeo = new THREE.SphereGeometry(0.2, 16, 16);
-      const colorHex = linkItem.nuvem === 'google' ? 0x4285f4 : 
-                       linkItem.nuvem === 'apple' ? 0xffffff : 
+      const colorHex = linkItem.nuvem === 'google' ? 0x4285f4 :
+                       linkItem.nuvem === 'apple' ? 0xffffff :
                        linkItem.nuvem === 'microsoft' ? 0x00a4ef : 0xff007f;
 
       const orbMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.85 });
@@ -301,11 +341,91 @@ export default function MapaRessonancia3D() {
     avatarGroup.add(armScannerGroup);
     armScannerGroupRef.current = armScannerGroup;
 
-    avatarGroup.position.set(-2.2, -1.2, 0);
+    avatarGroup.position.set(-2.65, -1.2, 0);
     scene.add(avatarGroup);
     avatarGroupRef.current = avatarGroup;
 
-    // CLIQUE INTERATIVO NO AVATAR ROBOTOC E ESFERAS
+    // ✨ MASCOTE VEGATOCNYX 3D FUTURISTA (BRANCO, NÍQUEL E AZUL)
+    const vegatocnyxGroup = new THREE.Group();
+    const vWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.35 });
+    const vNickelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.18, metalness: 0.88 });
+    const vBlueMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.6, emissive: 0x0284c7, emissiveIntensity: 0.45 });
+    const vEyeMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.0 });
+
+    const vHeadGeo = new THREE.SphereGeometry(0.35, 28, 28);
+    vHeadGeo.scale(1.04, 1.12, 0.98);
+    const vHeadMesh = new THREE.Mesh(vHeadGeo, vWhiteMat);
+    vHeadMesh.position.set(0, 2.22, 0);
+    vegatocnyxGroup.add(vHeadMesh);
+
+    const vCrownGeo = new THREE.TorusGeometry(0.26, 0.028, 12, 40);
+    const vCrownMesh = new THREE.Mesh(vCrownGeo, vNickelMat);
+    vCrownMesh.position.set(0, 2.5, 0);
+    vCrownMesh.rotation.x = Math.PI / 2.2;
+    vegatocnyxGroup.add(vCrownMesh);
+
+    const vEarGeo = new THREE.ConeGeometry(0.1, 0.32, 16);
+    const vLeftEar = new THREE.Mesh(vEarGeo, vNickelMat);
+    vLeftEar.position.set(-0.3, 2.46, 0);
+    vLeftEar.rotation.z = 0.35;
+    const vRightEar = new THREE.Mesh(vEarGeo, vNickelMat);
+    vRightEar.position.set(0.3, 2.46, 0);
+    vRightEar.rotation.z = -0.35;
+    vegatocnyxGroup.add(vLeftEar);
+    vegatocnyxGroup.add(vRightEar);
+
+    const vEyeGeo = new THREE.SphereGeometry(0.05, 16, 16);
+    const vLeftEye = new THREE.Mesh(vEyeGeo, vEyeMat);
+    vLeftEye.position.set(-0.12, 2.24, 0.31);
+    const vRightEye = new THREE.Mesh(vEyeGeo, vEyeMat);
+    vRightEye.position.set(0.12, 2.24, 0.31);
+    vegatocnyxGroup.add(vLeftEye);
+    vegatocnyxGroup.add(vRightEye);
+
+    const vNeckGeo = new THREE.CylinderGeometry(0.11, 0.14, 0.24, 16);
+    const vNeckMesh = new THREE.Mesh(vNeckGeo, vNickelMat);
+    vNeckMesh.position.set(0, 1.88, 0);
+    vegatocnyxGroup.add(vNeckMesh);
+
+    const vTorsoGeo = new THREE.CylinderGeometry(0.3, 0.42, 0.8, 24);
+    const vTorsoMesh = new THREE.Mesh(vTorsoGeo, vWhiteMat);
+    vTorsoMesh.position.set(0, 1.4, 0);
+    vegatocnyxGroup.add(vTorsoMesh);
+
+    const vCoreGeo = new THREE.OctahedronGeometry(0.14, 1);
+    const vCoreMesh = new THREE.Mesh(vCoreGeo, vBlueMat);
+    vCoreMesh.position.set(0, 1.52, 0.26);
+    vegatocnyxGroup.add(vCoreMesh);
+
+    const vShoulderGeo = new THREE.SphereGeometry(0.15, 16, 16);
+    const vLeftShoulder = new THREE.Mesh(vShoulderGeo, vBlueMat);
+    vLeftShoulder.position.set(-0.43, 1.66, 0);
+    const vRightShoulder = new THREE.Mesh(vShoulderGeo, vBlueMat);
+    vRightShoulder.position.set(0.43, 1.66, 0);
+    vegatocnyxGroup.add(vLeftShoulder);
+    vegatocnyxGroup.add(vRightShoulder);
+
+    const vArmGeo = new THREE.CylinderGeometry(0.085, 0.065, 0.68, 16);
+    const vLeftArm = new THREE.Mesh(vArmGeo, vNickelMat);
+    vLeftArm.position.set(-0.45, 1.24, 0);
+    vLeftArm.rotation.z = 0.08;
+    const vRightArm = new THREE.Mesh(vArmGeo, vNickelMat);
+    vRightArm.position.set(0.45, 1.24, 0);
+    vRightArm.rotation.z = -0.08;
+    vegatocnyxGroup.add(vLeftArm);
+    vegatocnyxGroup.add(vRightArm);
+
+    const vHaloGeo = new THREE.TorusGeometry(0.5, 0.018, 12, 50);
+    const vHaloMesh = new THREE.Mesh(vHaloGeo, vBlueMat);
+    vHaloMesh.position.set(0, 0.92, 0);
+    vHaloMesh.rotation.x = Math.PI / 2;
+    vegatocnyxGroup.add(vHaloMesh);
+
+    vegatocnyxGroup.position.set(-1.15, -1.15, 0.35);
+    scene.add(vegatocnyxGroup);
+    vegatocnyxGroupRef.current = vegatocnyxGroup;
+
+    // CLIQUE INTERATIVO NO AVATAR ROBOTOC, VEGATOCNYX E ESFERAS
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
@@ -319,6 +439,7 @@ export default function MapaRessonancia3D() {
 
       const intersectsOrbs = raycaster.intersectObjects(esferasLinks3DRef.current);
       const intersectsAvatar = avatarGroupRef.current ? raycaster.intersectObjects(avatarGroupRef.current.children, true) : [];
+      const intersectsVegatocnyx = vegatocnyxGroupRef.current ? raycaster.intersectObjects(vegatocnyxGroupRef.current.children, true) : [];
 
       if (intersectsOrbs.length > 0) {
         const hitOrb = intersectsOrbs[0].object;
@@ -326,8 +447,13 @@ export default function MapaRessonancia3D() {
           abrirLinkExternoSeguro(hitOrb.userData.url);
         }
       } else if (intersectsAvatar.length > 0) {
+        setUnidadeAtiva('robotoc');
         setArquiteturaAberta(true);
         setMostrarOverlayRobotoc(false);
+      } else if (intersectsVegatocnyx.length > 0) {
+        setUnidadeAtiva('vegatocnyx');
+        setMostrarOverlayRobotoc(true);
+        setArquiteturaAberta(false);
       }
     };
 
@@ -340,10 +466,23 @@ export default function MapaRessonancia3D() {
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
+      const pulseFactor = pulsoCampoAtivo ? 1.4 : 1.0;
+
+      // Câmera dinâmica suave conforme foco selecionado
+      const targetCam =
+        focoCamera === 'rm'
+          ? new THREE.Vector3(0.4, 0.2, 5.2)
+          : focoCamera === 'mascotes'
+          ? new THREE.Vector3(-1.8, 0.2, 5.1)
+          : new THREE.Vector3(0, 0, 7.0);
+      camera.position.lerp(targetCam, 0.05);
+
+      fieldParticles.rotation.y = elapsedTime * 0.03 * pulseFactor;
 
       // Rotação do modelo central de RM 3D
       mesh.rotation.y = elapsedTime * (0.3 + intensidadeTesla * 0.05);
       mesh.rotation.x = elapsedTime * 0.15;
+      rmHaloMesh.rotation.z = elapsedTime * 0.25 * pulseFactor;
 
       if (respiracaoLivre) {
         mesh.scale.setScalar(1 + Math.sin(elapsedTime * 1.5) * 0.04);
@@ -351,11 +490,11 @@ export default function MapaRessonancia3D() {
 
       // Animação da Bola Holográfica e esferas de links
       if (bolaHolograficaMeshRef.current) {
-        bolaHolograficaMeshRef.current.rotation.y += 0.008;
+        bolaHolograficaMeshRef.current.rotation.y += 0.008 * pulseFactor;
         bolaHolograficaMeshRef.current.position.y = Math.sin(elapsedTime * 2) * 0.15;
 
         esferasLinks3DRef.current.forEach((m, idx) => {
-          const angle = elapsedTime * 0.8 + (idx * (Math.PI * 2 / esferasLinks3DRef.current.length));
+          const angle = elapsedTime * 0.8 * pulseFactor + (idx * (Math.PI * 2 / esferasLinks3DRef.current.length));
           m.position.x = bolaHolograficaMeshRef.current.position.x + Math.cos(angle) * 1.8;
           m.position.z = bolaHolograficaMeshRef.current.position.z + Math.sin(angle) * 1.8;
           m.position.y = bolaHolograficaMeshRef.current.position.y + Math.sin(elapsedTime * 2 + idx) * 0.3;
@@ -366,6 +505,14 @@ export default function MapaRessonancia3D() {
       if (avatarGroupRef.current) {
         avatarGroupRef.current.position.y = -1.2 + Math.sin(elapsedTime * 2) * 0.12;
         avatarGroupRef.current.rotation.y = Math.sin(elapsedTime * 0.8) * 0.15;
+      }
+
+      // ✨ ANIMAÇÃO DA VEGATOCNYX 3D
+      if (vegatocnyxGroupRef.current) {
+        vegatocnyxGroupRef.current.position.y = -1.15 + Math.cos(elapsedTime * 1.8) * 0.08;
+        vegatocnyxGroupRef.current.rotation.y = -Math.sin(elapsedTime * 0.7) * 0.16;
+        vCoreMesh.rotation.y += 0.025 * pulseFactor;
+        vCrownMesh.rotation.z = elapsedTime * 0.5;
       }
 
       // Movimentação do Braço com Scanner
@@ -396,7 +543,7 @@ export default function MapaRessonancia3D() {
         mountRef.current.removeChild(renderer.domElement);
       }
     };
-  }, [respiracaoLivre, realceInflamatorio, intensidadeTesla, links3D]);
+  }, [respiracaoLivre, realceInflamatorio, intensidadeTesla, links3D, focoCamera, pulsoCampoAtivo]);
 
   const gerarLaudoMedicoPDF = () => {
     const doc = new jsPDF();
@@ -487,7 +634,7 @@ export default function MapaRessonancia3D() {
       width: '100vw',
       height: '100vh',
       backgroundColor: '#020617',
-      backgroundImage: 'radial-gradient(circle at center, #064e3b 0%, #020617 100%)',
+      backgroundImage: 'radial-gradient(circle at top, #064e3b 0%, #020617 65%, #010409 100%)',
       color: '#fff',
       fontFamily: 'system-ui, -apple-system, sans-serif',
       position: 'relative',
@@ -497,9 +644,9 @@ export default function MapaRessonancia3D() {
         <title>Mapa Ressonância 3D (IA) | Emanuel.OS & ROBOTOC DATA CENTER</title>
       </Head>
 
-      {/* HEADER SUPERIOR COM ROBOTOC & REDES */}
-      <header style={{ position: 'absolute', top: '15px', left: '20px', right: '20px', zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      {/* HEADER SUPERIOR COM ROBOTOC, VEGATOCNYX & REDES */}
+      <header style={{ position: 'absolute', top: '15px', left: '20px', right: '20px', zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <Link href="/" style={{
             padding: '8px 14px', backgroundColor: 'rgba(15, 23, 42, 0.85)',
             border: '1px solid #10b981', color: '#34d399', borderRadius: '10px',
@@ -509,11 +656,31 @@ export default function MapaRessonancia3D() {
             ⬅ Voltar ao Core
           </Link>
 
-          <button onClick={() => setMostrarOverlayRobotoc(!mostrarOverlayRobotoc)} style={{ padding: '8px 14px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+          <button onClick={() => { setUnidadeAtiva('robotoc'); setMostrarOverlayRobotoc(!mostrarOverlayRobotoc); }} style={{ padding: '8px 14px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', boxShadow: '0 0 14px rgba(0,240,255,0.35)' }}>
             🤖 ROBOTOC HUD
           </button>
 
-          <button onClick={() => setArquiteturaAberta(!arquiteturaAberta)} style={{ padding: '8px 14px', backgroundColor: '#10b981', color: '#000', border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+          <button
+            onClick={() => {
+              setUnidadeAtiva(prev => prev === 'vegatocnyx' ? 'dupla' : 'vegatocnyx');
+              setFocoCamera(prev => prev === 'mascotes' ? 'padrao' : 'mascotes');
+            }}
+            style={{
+              padding: '8px 14px',
+              background: 'linear-gradient(90deg, rgba(248,250,252,0.95), rgba(56,189,248,0.95))',
+              color: '#020617',
+              border: '1px solid #7dd3fc',
+              borderRadius: '10px',
+              fontWeight: 'bold',
+              fontSize: '11px',
+              cursor: 'pointer',
+              boxShadow: '0 0 14px rgba(56,189,248,0.4)'
+            }}
+          >
+            ✨ VEGATOCNYX 3D
+          </button>
+
+          <button onClick={() => setArquiteturaAberta(!arquiteturaAberta)} style={{ padding: '8px 14px', backgroundColor: '#10b981', color: '#000', border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', boxShadow: '0 0 14px rgba(16,185,129,0.35)' }}>
             🏛️ ARQUITETURA DATA CENTER 3D
           </button>
         </div>
@@ -543,7 +710,7 @@ export default function MapaRessonancia3D() {
 
       {/* 🌟 BARRA FLUIDA SUPERIOR RETRÁTIL */}
       <div style={{ position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)', zIndex: 110, width: '90%', maxWidth: '680px' }}>
-        <div 
+        <div
           onClick={() => setIsBarraFluidaOpen(!isBarraFluidaOpen)}
           style={{
             backgroundColor: 'rgba(8, 15, 30, 0.95)',
@@ -604,8 +771,8 @@ export default function MapaRessonancia3D() {
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '10px' }}>
               {palavrasChaveClinicas.map((tag, idx) => (
-                <span 
-                  key={idx} 
+                <span
+                  key={idx}
                   onClick={() => setTermoBusca(tag.replace('#', ''))}
                   style={{ fontSize: '9px', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.3)', cursor: 'pointer' }}
                 >
@@ -637,7 +804,7 @@ export default function MapaRessonancia3D() {
       {/* 👤 PAINEL LATERAL ESQUERDO DO PACIENTE */}
       <div style={{
         position: 'absolute', top: '130px', left: painelPacienteAberto ? '20px' : '-310px', width: '310px',
-        backgroundColor: 'rgba(8, 15, 30, 0.92)', backdropFilter: 'blur(25px)',
+        backgroundColor: 'rgba(8, 15, 30, 0.90)', backdropFilter: 'blur(25px)',
         border: '1px solid rgba(16, 185, 129, 0.5)', borderRadius: '16px',
         padding: '16px', zIndex: 95, boxShadow: '0 0 30px rgba(16, 185, 129, 0.25)',
         transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -661,7 +828,7 @@ export default function MapaRessonancia3D() {
           👤 Paciente Selecionado (RM 3D)
         </h3>
 
-        <select 
+        <select
           value={pacienteSelecionado.id}
           onChange={(e) => {
             const p = listaPacientes.find(item => item.id === e.target.value);
@@ -685,7 +852,7 @@ export default function MapaRessonancia3D() {
       {/* PAINEL INFERIOR RETRÁTIL DO MÓDULO FÍSICO DE RM 3D */}
       <div style={{
         position: 'absolute', bottom: '25px', left: '50%', transform: 'translateX(-50%)',
-        zIndex: 10, width: '90%', maxWidth: '680px', backgroundColor: 'rgba(8, 15, 30, 0.92)',
+        zIndex: 10, width: '90%', maxWidth: '680px', backgroundColor: 'rgba(8, 15, 30, 0.90)',
         border: '1px solid #10b981', borderRadius: '16px', padding: '18px',
         boxShadow: '0 0 30px rgba(16, 185, 129, 0.25)', backdropFilter: 'blur(20px)',
         transition: 'all 0.3s ease'
@@ -695,16 +862,21 @@ export default function MapaRessonancia3D() {
             🧠 Módulo Físico de RM 3D: Campo Magnético & Ondas de Rádio
           </h2>
 
-          <button
-            onClick={() => setPainelRmExpandido(!painelRmExpandido)}
-            style={{
-              background: 'none', border: 'none', color: '#34d399', fontSize: '12px',
-              cursor: 'pointer', fontWeight: 'bold', lineHeight: 1
-            }}
-            title={painelRmExpandido ? "Recolher Módulo RM" : "Expandir Módulo RM"}
-          >
-            {painelRmExpandido ? '▲' : '▼'}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '9px', color: '#7dd3fc', fontFamily: 'monospace' }}>
+              {unidadeAtiva.toUpperCase()}
+            </span>
+            <button
+              onClick={() => setPainelRmExpandido(!painelRmExpandido)}
+              style={{
+                background: 'none', border: 'none', color: '#34d399', fontSize: '12px',
+                cursor: 'pointer', fontWeight: 'bold', lineHeight: 1
+              }}
+              title={painelRmExpandido ? "Recolher Módulo RM" : "Expandir Módulo RM"}
+            >
+              {painelRmExpandido ? '▲' : '▼'}
+            </button>
+          </div>
         </div>
 
         {painelRmExpandido && (
@@ -718,7 +890,7 @@ export default function MapaRessonancia3D() {
                 <label style={{ fontSize: '10px', color: '#00f0ff', fontWeight: 'bold', display: 'block', marginBottom: '4px' }}>
                   🧲 Campo Magnético: {intensidadeTesla.toFixed(1)} Tesla
                 </label>
-                <input 
+                <input
                   type="range" min="1.5" max="7.0" step="0.5" value={intensidadeTesla}
                   onChange={(e) => setIntensidadeTesla(parseFloat(e.target.value))}
                   style={{ width: '100%', accentColor: '#00f0ff', cursor: 'pointer' }}
@@ -729,7 +901,7 @@ export default function MapaRessonancia3D() {
                 <label style={{ fontSize: '10px', color: '#a855f7', fontWeight: 'bold', display: 'block', marginBottom: '4px' }}>
                   📡 Frequência de Rádio: {frequenciaRadioMHz} MHz
                 </label>
-                <input 
+                <input
                   type="range" min="64" max="300" step="8" value={frequenciaRadioMHz}
                   onChange={(e) => setFrequenciaRadioMHz(parseInt(e.target.value))}
                   style={{ width: '100%', accentColor: '#a855f7', cursor: 'pointer' }}
@@ -737,22 +909,77 @@ export default function MapaRessonancia3D() {
               </div>
             </div>
 
+            {/* CONTROLES FUTURISTAS DE CÂMERA & PULSO DO CAMPO */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: 'rgba(2, 6, 23, 0.8)',
+              border: '1px solid #1e293b',
+              borderRadius: '8px',
+              padding: '7px 10px',
+              marginBottom: '10px'
+            }}>
+              <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+                <span style={{ fontSize: '9px', color: '#94a3b8', fontWeight: 'bold' }}>Câmera:</span>
+                {[
+                  { id: 'padrao', label: 'Geral' },
+                  { id: 'rm', label: 'RM 3D' },
+                  { id: 'mascotes', label: 'Robotoc & Vega' }
+                ].map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => setFocoCamera(c.id)}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '5px',
+                      border: '1px solid #334155',
+                      backgroundColor: focoCamera === c.id ? '#0f172a' : 'transparent',
+                      color: focoCamera === c.id ? '#38bdf8' : '#94a3b8',
+                      fontSize: '9px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setPulsoCampoAtivo(!pulsoCampoAtivo)}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: '5px',
+                  border: '1px solid #38bdf8',
+                  backgroundColor: pulsoCampoAtivo ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+                  color: pulsoCampoAtivo ? '#7dd3fc' : '#94a3b8',
+                  fontSize: '9px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer'
+                }}
+              >
+                {pulsoCampoAtivo ? '⚡ Pulso RF Ativo' : '⚪ Pulso RF Padrão'}
+              </button>
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '10px' }}>
-              <button 
+              <button
                 onClick={() => setRespiracaoLivre(!respiracaoLivre)}
                 style={{ padding: '8px', borderRadius: '6px', border: '1px solid #10b981', backgroundColor: respiracaoLivre ? 'rgba(16, 185, 129, 0.2)' : 'transparent', color: '#34d399', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
               >
                 {respiracaoLivre ? '✅ Respiração Livre' : '❌ Respiração Inativa'}
               </button>
 
-              <button 
+              <button
                 onClick={() => setFiltroMovimento(!filtroMovimento)}
                 style={{ padding: '8px', borderRadius: '6px', border: '1px solid #00f0ff', backgroundColor: filtroMovimento ? 'rgba(0, 240, 255, 0.2)' : 'transparent', color: '#00f0ff', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
               >
                 {filtroMovimento ? '⚡ Filtro Movimento (G-AGI)' : '⚠️ Filtro Desativado'}
               </button>
 
-              <button 
+              <button
                 onClick={() => setRealceInflamatorio(!realceInflamatorio)}
                 style={{ padding: '8px', borderRadius: '6px', border: '1px solid #ff0055', backgroundColor: realceInflamatorio ? 'rgba(255, 0, 85, 0.2)' : 'transparent', color: '#ff0055', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
               >
@@ -760,7 +987,7 @@ export default function MapaRessonancia3D() {
               </button>
             </div>
 
-            <button 
+            <button
               onClick={gerarLaudoMedicoPDF}
               style={{
                 width: '100%', padding: '10px', backgroundColor: '#10b981', color: '#000',
@@ -778,11 +1005,11 @@ export default function MapaRessonancia3D() {
         )}
       </div>
 
-      {/* 🤖 OVERLAY ROBOTOC HUD & MULTICLOUD */}
+      {/* 🤖 OVERLAY ROBOTOC & VEGATOCNYX HUD & MULTICLOUD */}
       {mostrarOverlayRobotoc && (
-        <div style={{ position: 'fixed', top: '15%', left: '50%', transform: 'translateX(-50%)', backgroundColor: 'rgba(8,15,30,0.96)', border: '2px solid #00f0ff', borderRadius: '16px', padding: '18px', zIndex: 1000, width: '380px', color: '#fff', boxShadow: '0 0 30px rgba(0,240,255,0.4)', backdropFilter: 'blur(20px)' }}>
+        <div style={{ position: 'fixed', top: '15%', left: '50%', transform: 'translateX(-50%)', backgroundColor: 'rgba(8,15,30,0.96)', border: '2px solid #00f0ff', borderRadius: '16px', padding: '18px', zIndex: 1000, width: '390px', color: '#fff', boxShadow: '0 0 30px rgba(0,240,255,0.4)', backdropFilter: 'blur(20px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #00f0ff', paddingBottom: '8px', marginBottom: '10px' }}>
-            <h3 style={{ margin: 0, fontSize: '13px', color: '#00f0ff', fontWeight: 'bold' }}>🤖 ROBOTOC DATA CENTER & NUVEM</h3>
+            <h3 style={{ margin: 0, fontSize: '13px', color: '#00f0ff', fontWeight: 'bold' }}>🤖 ROBOTOC & VEGATOCNYX DATA CENTER</h3>
             <button onClick={() => setMostrarOverlayRobotoc(false)} style={{ background: 'none', border: 'none', color: '#ff007f', fontSize: '16px', cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
@@ -790,7 +1017,12 @@ export default function MapaRessonancia3D() {
             <button onClick={() => setNuvemSelecionada('apple')} style={{ flex: 1, padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: nuvemSelecionada === 'apple' ? '#fff' : '#1e293b', color: nuvemSelecionada === 'apple' ? '#000' : '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>iCloud</button>
             <button onClick={() => setNuvemSelecionada('microsoft')} style={{ flex: 1, padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: nuvemSelecionada === 'microsoft' ? '#00a4ef' : '#1e293b', color: '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>OneDrive</button>
           </div>
-          <p style={{ fontSize: '10px', color: '#cbd5e1' }}>Sincronização volumétrica de exames RM 3D com armazenamento em nuvem segura de Emanuel da Silva.</p>
+          <p style={{ fontSize: '10px', color: '#cbd5e1', marginBottom: '6px' }}>
+            <b>Robotoc</b> (scanner & telemetria RM) e <b>Vegatocnyx</b> (suporte visual branco, níquel e azul) sincronizados com <b>{nuvemSelecionada.toUpperCase()}</b>.
+          </p>
+          <p style={{ fontSize: '10px', color: '#94a3b8', margin: 0 }}>
+            Sincronização volumétrica de exames RM 3D com armazenamento em nuvem segura de Emanuel da Silva.
+          </p>
         </div>
       )}
 

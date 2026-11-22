@@ -13,17 +13,18 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '[https://sua-url.su
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sua-chave-anonima';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Componente Interno do Mini-ROBOTOC 3D Realista Segurando a Placa no Perfil
-function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
+// Componente Interno do Mini-ROBOTOC & Mini-VEGATOCNYX 3D Realista Segurando a Placa no Perfil
+function MiniRobotocProfileCard3D({ confiavel, legal, sexy, unidadeDestaque = 'dupla' }) {
   const mountRef = useRef(null);
   const miniRobotMeshRef = useRef(null);
+  const miniVegaMeshRef = useRef(null);
   const leftArmRef = useRef(null);
   const rightArmRef = useRef(null);
 
   const cumprimentos = [
-    "👋 Olá, Emanuel! Bem-vindo ao Orkut Social 3D!",
+    "👋 Olá, Emanuel! ROBOTOC & Vegatocnyx ativos no Orkut Social 3D!",
     "🚀 Fala, Arquiteto do Emanuel.OS! Prontos para rodar?",
-    "⚡ ROBOTOC Ativo! O ecossistema está 100% sincronizado!",
+    "⚡ ROBOTOC + Vegatocnyx 3D em sincronia total no Data Center!",
     "🤖 Opa! Tudo certo por aqui! Como posso te ajudar hoje?",
     "🔥 Sucesso total! Mais de 200 inscritos no canal Emanuel ART!"
   ];
@@ -41,20 +42,24 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
     scene.background = new THREE.Color(0x020617);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.set(0, 0, 4.2);
+    camera.position.set(0, 0, 4.5);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mountRef.current.appendChild(renderer.domElement);
 
-    // Luzes Cyberpunk
-    const lightAmbient = new THREE.AmbientLight(0xffffff, 1.8);
+    // Luzes Cyberpunk + Azul Níquel Vegatocnyx
+    const lightAmbient = new THREE.AmbientLight(0xffffff, 1.9);
     scene.add(lightAmbient);
 
     const cyanLight = new THREE.PointLight(0x00f0ff, 4, 15);
     cyanLight.position.set(-2, 2, 3);
     scene.add(cyanLight);
+
+    const blueVegaLight = new THREE.PointLight(0x38bdf8, 3.8, 15);
+    blueVegaLight.position.set(0, 2.2, 3);
+    scene.add(blueVegaLight);
 
     const pinkLight = new THREE.PointLight(0xed2580, 4, 15);
     pinkLight.position.set(2, -1, 3);
@@ -63,84 +68,123 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
     // GRUPO PRINCIPAL DO MINI-ROBOTOC
     const robotGroup = new THREE.Group();
 
-    // Materiais 3D do Robô
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0xebf8ff, roughness: 0.15, metalness: 0.8 });
     const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2, metalness: 0.7 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
 
-    // Cabeça Arredondada
-    const headGeo = new THREE.SphereGeometry(0.5, 32, 32);
+    const headGeo = new THREE.SphereGeometry(0.46, 32, 32);
     headGeo.scale(1.2, 0.95, 0.9);
     const headMesh = new THREE.Mesh(headGeo, bodyMat);
-    headMesh.position.set(-1.1, 0.35, 0);
+    headMesh.position.set(-1.35, 0.35, 0);
     robotGroup.add(headMesh);
 
-    // Visor Azul
-    const visorGeo = new THREE.SphereGeometry(0.42, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const visorGeo = new THREE.SphereGeometry(0.38, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
     visorGeo.scale(1.1, 0.75, 0.4);
     const visorMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.1, metalness: 0.9 });
     const visorMesh = new THREE.Mesh(visorGeo, visorMat);
     visorMesh.rotation.x = Math.PI / 2;
-    visorMesh.position.set(-1.1, 0.35, 0.36);
+    visorMesh.position.set(-1.35, 0.35, 0.33);
     robotGroup.add(visorMesh);
 
-    // Olhos Expressivos LED
-    const eyeGeo = new THREE.CircleGeometry(0.12, 16);
+    const eyeGeo = new THREE.CircleGeometry(0.11, 16);
     const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-    eyeL.position.set(-1.28, 0.37, 0.55);
+    eyeL.position.set(-1.51, 0.37, 0.5);
     const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-    eyeR.position.set(-0.92, 0.37, 0.55);
+    eyeR.position.set(-1.19, 0.37, 0.5);
     robotGroup.add(eyeL);
     robotGroup.add(eyeR);
 
-    // Antenas
-    const earGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.25);
+    const earGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.22);
     const earL = new THREE.Mesh(earGeo, blueMat);
-    earL.position.set(-1.65, 0.65, 0);
+    earL.position.set(-1.85, 0.62, 0);
     earL.rotation.z = Math.PI / 4;
     const earR = new THREE.Mesh(earGeo, blueMat);
-    earR.position.set(-0.55, 0.65, 0);
+    earR.position.set(-0.85, 0.62, 0);
     earR.rotation.z = -Math.PI / 4;
     robotGroup.add(earL);
     robotGroup.add(earR);
 
-    // Corpo Compacto
-    const bodyGeo = new THREE.SphereGeometry(0.42, 32, 32);
+    const bodyGeo = new THREE.SphereGeometry(0.38, 32, 32);
     bodyGeo.scale(0.9, 1.1, 0.8);
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-    bodyMesh.position.set(-1.1, -0.35, 0);
+    bodyMesh.position.set(-1.35, -0.35, 0);
     robotGroup.add(bodyMesh);
 
-    // Detalhe Peitoral
-    const chestGeo = new THREE.SphereGeometry(0.15, 16, 16);
+    const chestGeo = new THREE.SphereGeometry(0.14, 16, 16);
     const chestMesh = new THREE.Mesh(chestGeo, blueMat);
-    chestMesh.position.set(-1.1, -0.28, 0.32);
+    chestMesh.position.set(-1.35, -0.28, 0.29);
     robotGroup.add(chestMesh);
 
-    // Braço Esquerdo (Acenando)
-    const armGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.45);
+    const armGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.42);
     const armLeftMesh = new THREE.Mesh(armGeo, bodyMat);
-    armLeftMesh.position.set(-1.55, -0.15, 0.2);
+    armLeftMesh.position.set(-1.76, -0.15, 0.2);
     armLeftMesh.rotation.z = Math.PI / 3;
     armLeftMesh.rotation.x = -Math.PI / 6;
     robotGroup.add(armLeftMesh);
     leftArmRef.current = armLeftMesh;
 
-    // Braço Direito (Segurando a Placa)
     const armRightMesh = new THREE.Mesh(armGeo, bodyMat);
-    armRightMesh.position.set(-0.65, -0.3, 0.3);
+    armRightMesh.position.set(-0.92, -0.3, 0.3);
     armRightMesh.rotation.z = -Math.PI / 4;
     robotGroup.add(armRightMesh);
     rightArmRef.current = armRightMesh;
 
-    // Pernas
-    const legGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.35);
+    const legGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.32);
     const legL = new THREE.Mesh(legGeo, blueMat);
-    legL.position.set(-1.25, -0.9, 0);
+    legL.position.set(-1.48, -0.88, 0);
     const legR = new THREE.Mesh(legGeo, blueMat);
-    legR.position.set(-0.95, -0.9, 0);
+    legR.position.set(-1.22, -0.88, 0);
     robotGroup.add(legL);
     robotGroup.add(legR);
+
+    scene.add(robotGroup);
+    miniRobotMeshRef.current = robotGroup;
+
+    // ✨ MINI-VEGATOCNYX 3D (BRANCO, NÍQUEL E AZUL)
+    const vegaGroup = new THREE.Group();
+    const vWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.35 });
+    const vNickelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.18, metalness: 0.88 });
+    const vBlueMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.65, emissive: 0x0284c7, emissiveIntensity: 0.45 });
+    const vEyeMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+
+    const vHeadGeo = new THREE.SphereGeometry(0.32, 24, 24);
+    vHeadGeo.scale(1.04, 1.12, 0.98);
+    const vHeadMesh = new THREE.Mesh(vHeadGeo, vWhiteMat);
+    vHeadMesh.position.set(-0.62, 0.56, 0.25);
+    vegaGroup.add(vHeadMesh);
+
+    const vCrownGeo = new THREE.TorusGeometry(0.22, 0.024, 10, 32);
+    const vCrownMesh = new THREE.Mesh(vCrownGeo, vNickelMat);
+    vCrownMesh.position.set(-0.62, 0.82, 0.25);
+    vCrownMesh.rotation.x = Math.PI / 2.2;
+    vegaGroup.add(vCrownMesh);
+
+    const vEyeGeo = new THREE.SphereGeometry(0.045, 12, 12);
+    const vEyeL = new THREE.Mesh(vEyeGeo, vEyeMat);
+    vEyeL.position.set(-0.72, 0.58, 0.54);
+    const vEyeR = new THREE.Mesh(vEyeGeo, vEyeMat);
+    vEyeR.position.set(-0.52, 0.58, 0.54);
+    vegaGroup.add(vEyeL);
+    vegaGroup.add(vEyeR);
+
+    const vTorsoGeo = new THREE.CylinderGeometry(0.22, 0.3, 0.52, 18);
+    const vTorsoMesh = new THREE.Mesh(vTorsoGeo, vWhiteMat);
+    vTorsoMesh.position.set(-0.62, 0.14, 0.25);
+    vegaGroup.add(vTorsoMesh);
+
+    const vCoreGeo = new THREE.OctahedronGeometry(0.1, 1);
+    const vCoreMesh = new THREE.Mesh(vCoreGeo, vBlueMat);
+    vCoreMesh.position.set(-0.62, 0.2, 0.47);
+    vegaGroup.add(vCoreMesh);
+
+    const vRingGeo = new THREE.TorusGeometry(0.36, 0.015, 10, 36);
+    const vRingMesh = new THREE.Mesh(vRingGeo, vBlueMat);
+    vRingMesh.position.set(-0.62, -0.14, 0.25);
+    vRingMesh.rotation.x = Math.PI / 2;
+    vegaGroup.add(vRingMesh);
+
+    scene.add(vegaGroup);
+    miniVegaMeshRef.current = vegaGroup;
 
     // 🪧 PLACA HOLOGRÁFICA NEON "ORKUT EM SOCIAL 3D"
     const placaCanvas = document.createElement('canvas');
@@ -193,11 +237,8 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
       emissiveIntensity: 0.25
     });
     const placaMesh = new THREE.Mesh(placaGeo, placaMat);
-    placaMesh.position.set(0.45, -0.1, 0.2);
-    robotGroup.add(placaMesh);
-
-    scene.add(robotGroup);
-    miniRobotMeshRef.current = robotGroup;
+    placaMesh.position.set(0.55, -0.1, 0.2);
+    scene.add(placaMesh);
 
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
@@ -210,13 +251,19 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
       raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(robotGroup.children, true);
+      const intersectsRobot = raycaster.intersectObjects(robotGroup.children, true);
+      const intersectsVega = raycaster.intersectObjects(vegaGroup.children, true);
+      const intersectsPlaca = raycaster.intersectObject(placaMesh, true);
 
-      if (intersects.length > 0) {
+      if (intersectsRobot.length > 0 || intersectsVega.length > 0 || intersectsPlaca.length > 0) {
         isWaving = true;
         waveStartTime = Date.now();
         const novoIdx = Math.floor(Math.random() * cumprimentos.length);
-        setCumprimentoAtual(cumprimentos[novoIdx]);
+        setCumprimentoAtual(
+          intersectsVega.length > 0
+            ? "✨ Vegatocnyx 3D ativa! Sincronia visual branco, níquel e azul pronta!"
+            : cumprimentos[novoIdx]
+        );
         setFalaVisivel(true);
         setTimeout(() => setFalaVisivel(false), 4500);
       }
@@ -234,6 +281,14 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
 
       if (miniRobotMeshRef.current) {
         miniRobotMeshRef.current.position.y = Math.sin(elapsedTime * 2.5) * 0.06;
+        miniRobotMeshRef.current.scale.setScalar(unidadeDestaque === 'robotoc' ? 1.06 : 1.0);
+      }
+
+      if (miniVegaMeshRef.current) {
+        miniVegaMeshRef.current.position.y = Math.cos(elapsedTime * 2.2) * 0.07;
+        miniVegaMeshRef.current.scale.setScalar(unidadeDestaque === 'vegatocnyx' ? 1.08 : 1.0);
+        vCoreMesh.rotation.y += 0.03;
+        vCrownMesh.rotation.z = elapsedTime * 0.6;
       }
 
       if (leftArmRef.current) {
@@ -262,7 +317,7 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
         mountRef.current.removeChild(renderer.domElement);
       }
     };
-  }, [confiavel, legal, sexy]);
+  }, [confiavel, legal, sexy, unidadeDestaque]);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '240px', backgroundColor: '#020617', borderRadius: '10px', overflow: 'hidden', border: '2px solid #ed2580', cursor: 'pointer' }}>
@@ -280,7 +335,7 @@ function MiniRobotocProfileCard3D({ confiavel, legal, sexy }) {
       )}
 
       <div style={{ position: 'absolute', bottom: '6px', right: '10px', fontSize: '9px', color: '#00f0ff', backgroundColor: 'rgba(2,6,23,0.8)', padding: '2px 6px', borderRadius: '6px', border: '1px solid rgba(0,240,255,0.3)' }}>
-        🤖 Clique no Mini-ROBOTOC 3D para acenar!
+        🤖✨ Clique no ROBOTOC ou Vegatocnyx 3D!
       </div>
     </div>
   );
@@ -323,10 +378,15 @@ export default function MapaOrkutSocial3D() {
   const [arquiteturaAberta, setArquiteturaAberta] = useState(false);
   const [nuvemSelecionada, setNuvemSelecionada] = useState('google');
 
-  // Chat Mini-ROBOTOC
+  // Novos Estados Futuristas (Robotoc & Vegatocnyx 3D + Pulso de Rede)
+  const [unidadeAtiva, setUnidadeAtiva] = useState('dupla'); // 'dupla' | 'robotoc' | 'vegatocnyx'
+  const [pulsoRedeAtivo, setPulsoRedeAtivo] = useState(true);
+
+  // Chat Mini-ROBOTOC & Vegatocnyx
   const [chatMiniRobotocAberto, setChatMiniRobotocAberto] = useState(false);
   const [mensagensChat, setMensagensChat] = useState([
-    { id: 1, autor: 'Mini-ROBOTOC', texto: 'Olá! Sou o Mini-ROBOTOC do Orkut Social 3D. Como posso te auxiliar no mapa, nas funções ou sobre o Emanuel.OS?' }
+    { id: 1, autor: 'Mini-ROBOTOC', texto: 'Olá! Sou o Mini-ROBOTOC do Orkut Social 3D. Como posso te auxiliar no mapa, nas funções ou sobre o Emanuel.OS?' },
+    { id: 2, autor: 'Vegatocnyx 3D', texto: 'E eu sou a Vegatocnyx 3D! Sincronizada em branco, níquel e azul para apoiar suas conexões e murais.' }
   ]);
   const [inputChat, setInputChat] = useState('');
 
@@ -383,8 +443,9 @@ export default function MapaOrkutSocial3D() {
 
   const [mascotes, setMascotes] = useState([
     { id: 1, nome: 'Mini-ROBOTOC 3D', tipo: 'Oficial Emanuel.OS', icone: '🤖', ativo: true },
-    { id: 2, nome: 'Cyber Doge 3D', tipo: 'Mascote Tech', icone: '🐕', ativo: false },
-    { id: 3, nome: 'Orkut Classic Buddy', tipo: 'Retrô 2004', icone: '👾', ativo: false }
+    { id: 2, nome: 'Vegatocnyx 3D', tipo: 'Mascote Branco, Níquel & Azul', icone: '✨', ativo: false },
+    { id: 3, nome: 'Cyber Doge 3D', tipo: 'Mascote Tech', icone: '🐕', ativo: false },
+    { id: 4, nome: 'Orkut Classic Buddy', tipo: 'Retrô 2004', icone: '👾', ativo: false }
   ]);
 
   const [novoAmigoInput, setNovoAmigoInput] = useState('');
@@ -530,7 +591,7 @@ export default function MapaOrkutSocial3D() {
     ];
 
     const scrapsSalvos = JSON.parse(localStorage.getItem('orkut_scraps_reais')) || [
-      { id: 1, autor: 'ROBOTOC Data Center', marcadoPara: 'Amigo(a): @cyber_ninja', texto: 'Nó Orkut Social 3D e ROBOTOC unificados no Emanuel.OS com sucesso!', horario: 'Hoje' }
+      { id: 1, autor: 'ROBOTOC & Vegatocnyx Data Center', marcadoPara: 'Amigo(a): @cyber_ninja', texto: 'Nó Orkut Social 3D e ROBOTOC unificados no Emanuel.OS com sucesso!', horario: 'Hoje' }
     ];
 
     const depoimentosSalvos = JSON.parse(localStorage.getItem('orkut_depoimentos_reais')) || [
@@ -581,7 +642,7 @@ export default function MapaOrkutSocial3D() {
     setLinksFuturisticosImportantes(listaAtualizada);
     localStorage.setItem('orkut_links_futuristicos_3d', JSON.stringify(listaAtualizada));
     setNovoLinkFutTitulo('');
-    setNovoLinkUrl('');
+    setNovoLinkFutUrl('');
     alert("⚡ Link Futurístico salvo com sucesso!");
   };
 
@@ -606,9 +667,11 @@ export default function MapaOrkutSocial3D() {
         respostaRobotoc = "A nova função 'Links Futurísticos Em Social 3D' permite salvar e organizar links vitais de trabalho e uso pessoal direto no seu painel!";
       } else if (query.includes('scraps') || query.includes('recados') || query.includes('depoimento')) {
         respostaRobotoc = "Você pode alternar as abas no Mural Central para enviar Recados com marcações (@amigos, @comunidades) e Depoimentos VIP!";
+      } else if (query.includes('vegatocnyx') || query.includes('robotoc')) {
+        respostaRobotoc = "ROBOTOC e Vegatocnyx 3D operam em conjunto no núcleo do Orkut Social 3D para organizar seus links, murais e nós orbitais.";
       }
 
-      setMensagensChat(prev => [...prev, { id: Date.now() + 1, autor: 'Mini-ROBOTOC', texto: respostaRobotoc }]);
+      setMensagensChat(prev => [...prev, { id: Date.now() + 1, autor: unidadeAtiva === 'vegatocnyx' ? 'Vegatocnyx 3D' : 'Mini-ROBOTOC', texto: respostaRobotoc }]);
     }, 600);
   };
 
@@ -639,6 +702,10 @@ export default function MapaOrkutSocial3D() {
     const cyanLight = new THREE.PointLight(0x00f0ff, 5, 25);
     cyanLight.position.set(-3, 3, 3);
     scene.add(cyanLight);
+
+    const blueLight = new THREE.PointLight(0x38bdf8, 3.8, 25);
+    blueLight.position.set(0, 4, 4);
+    scene.add(blueLight);
 
     const magentaLight = new THREE.PointLight(0xff007f, 5, 25);
     magentaLight.position.set(3, -1, 3);
@@ -676,10 +743,10 @@ export default function MapaOrkutSocial3D() {
 
     const bolaGeometry = new THREE.IcosahedronGeometry(1.2, 4);
     const bolaMaterial = new THREE.MeshStandardMaterial({
-      color: 0xed2580,
+      color: unidadeAtiva === 'vegatocnyx' ? 0x38bdf8 : 0xed2580,
       wireframe: true,
       emissive: 0x00f0ff,
-      emissiveIntensity: 0.6,
+      emissiveIntensity: 0.65,
       transparent: true,
       opacity: 0.85
     });
@@ -688,14 +755,25 @@ export default function MapaOrkutSocial3D() {
     scene.add(bolaMesh);
     bolaHolograficaMeshRef.current = bolaMesh;
 
+    const haloRingGeo = new THREE.TorusGeometry(1.75, 0.025, 14, 90);
+    const haloRingMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.45
+    });
+    const haloRingMesh = new THREE.Mesh(haloRingGeo, haloRingMat);
+    haloRingMesh.position.set(0, 0.2, 0);
+    haloRingMesh.rotation.x = Math.PI / 2.6;
+    scene.add(haloRingMesh);
+
     const linksGroup = new THREE.Group();
     esferasLinks3DRef.current = [];
     links3D.forEach((linkItem) => {
       const orbGeo = new THREE.SphereGeometry(0.22, 16, 16);
-      const colorHex = linkItem.nuvem === 'google' ? 0x4285f4 : 
-                       linkItem.nuvem === 'apple' ? 0xffffff : 
+      const colorHex = linkItem.nuvem === 'google' ? 0x4285f4 :
+                       linkItem.nuvem === 'apple' ? 0xffffff :
                        linkItem.nuvem === 'microsoft' ? 0x00a4ef : 0xff007f;
-      
+
       const orbMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.85 });
       const orbMesh = new THREE.Mesh(orbGeo, orbMat);
       orbMesh.userData = { url: linkItem.url, titulo: linkItem.titulo };
@@ -710,14 +788,18 @@ export default function MapaOrkutSocial3D() {
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
+      const pulseSpeed = pulsoRedeAtivo ? 1.35 : 1.0;
 
       if (bolaHolograficaMeshRef.current) {
-        bolaHolograficaMeshRef.current.rotation.y += 0.008;
-        bolaHolograficaMeshRef.current.rotation.x += 0.004;
+        bolaHolograficaMeshRef.current.rotation.y += 0.008 * pulseSpeed;
+        bolaHolograficaMeshRef.current.rotation.x += 0.004 * pulseSpeed;
         bolaHolograficaMeshRef.current.position.y = 0.2 + Math.sin(elapsedTime * 2) * 0.15;
 
+        haloRingMesh.position.y = bolaHolograficaMeshRef.current.position.y;
+        haloRingMesh.rotation.z = elapsedTime * 0.25 * pulseSpeed;
+
         esferasLinks3DRef.current.forEach((mesh, index) => {
-          const angle = elapsedTime * 0.8 + (index * (Math.PI * 2 / esferasLinks3DRef.current.length));
+          const angle = elapsedTime * 0.8 * pulseSpeed + (index * (Math.PI * 2 / esferasLinks3DRef.current.length));
           const radius = 2.5;
           mesh.position.x = bolaHolograficaMeshRef.current.position.x + Math.cos(angle) * radius;
           mesh.position.z = bolaHolograficaMeshRef.current.position.z + Math.sin(angle) * radius;
@@ -746,7 +828,7 @@ export default function MapaOrkutSocial3D() {
         mountRef.current.removeChild(renderer.domElement);
       }
     };
-  }, [links3D]);
+  }, [links3D, unidadeAtiva, pulsoRedeAtivo]);
 
   const adicionarAmigo = (e) => {
     e.preventDefault();
@@ -854,33 +936,33 @@ export default function MapaOrkutSocial3D() {
   return (
     <div style={{
       width: '100vw', height: '100vh', backgroundColor: '#020617',
-      backgroundImage: 'radial-gradient(circle at center, #0f172a 0%, #020617 100%)',
+      backgroundImage: 'radial-gradient(circle at top, #0f172a 0%, #020617 65%, #010409 100%)',
       color: '#fff', fontFamily: 'Verdana, Arial, Helvetica, sans-serif',
       position: 'relative', overflow: 'hidden'
     }}>
       <Head>
-        <title>orkut - {perfilUsuario.nome} | ROBOTOC Data Center 3D & Supabase</title>
+        <title>orkut - {perfilUsuario.nome} | ROBOTOC & Vegatocnyx Data Center 3D & Supabase</title>
       </Head>
 
       {/* CENA THREE.JS DATA CENTER 3D */}
       <div ref={mountRef} style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, zIndex: 1 }} />
 
       <div style={{ position: 'relative', zIndex: 10, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-        
-        {/* HEADER CLÁSSICO AZUL ORKUT + LOGIN SUPABASE */}
+
+        {/* HEADER CLÁSSICO AZUL ORKUT + LOGIN SUPABASE + VEGATOCNYX */}
         <header style={{
-          backgroundColor: 'rgba(15, 23, 42, 0.9)', backdropFilter: 'blur(15px)',
+          backgroundColor: 'rgba(15, 23, 42, 0.92)', backdropFilter: 'blur(15px)',
           padding: '10px 20px', display: 'flex', justifyContent: 'space-between',
           alignItems: 'center', borderBottom: '1px solid #00f0ff', boxShadow: '0 0 20px rgba(0,240,255,0.2)'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '26px', fontWeight: 'bold', color: '#ed2580', letterSpacing: '-1px' }}>orkut</span>
             <span style={{ fontSize: '10px', color: '#00f0ff', backgroundColor: 'rgba(0,240,255,0.1)', padding: '3px 8px', borderRadius: '12px', border: '1px solid #00f0ff' }}>
-              🤖 ROBOTOC Data Center & Supabase Active
+              🤖✨ ROBOTOC & Vegatocnyx 3D Active
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             {/* BOTÃO AUTENTICAÇÃO / PERFIL */}
             {sessaoUsuario ? (
               <button onClick={handleLogout} style={{ padding: '6px 12px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '16px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
@@ -895,25 +977,48 @@ export default function MapaOrkutSocial3D() {
             <button onClick={() => setChatMiniRobotocAberto(!chatMiniRobotocAberto)} style={{ padding: '6px 12px', backgroundColor: '#ed2580', color: '#fff', border: 'none', borderRadius: '16px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 0 10px #ed2580' }}>
               💬 CHAT MINI-ROBOTOC 3D
             </button>
+
+            <button
+              onClick={() => {
+                setUnidadeAtiva(prev => prev === 'vegatocnyx' ? 'dupla' : 'vegatocnyx');
+                setPulsoRedeAtivo(true);
+              }}
+              style={{
+                padding: '6px 12px',
+                background: 'linear-gradient(90deg, rgba(248,250,252,0.95), rgba(56,189,248,0.95))',
+                color: '#020617',
+                border: '1px solid #7dd3fc',
+                borderRadius: '16px',
+                fontSize: '10px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                boxShadow: '0 0 12px rgba(56,189,248,0.4)'
+              }}
+            >
+              ✨ VEGATOCNYX 3D
+            </button>
+
             <button onClick={() => setMostrarOverlayRobotoc(!mostrarOverlayRobotoc)} style={{ padding: '6px 12px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '16px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 0 10px #00f0ff' }}>
               🤖 ROBOTOC HUD
             </button>
+
             <button onClick={() => setArquiteturaAberta(!arquiteturaAberta)} style={{ padding: '6px 12px', backgroundColor: '#10b981', color: '#fff', border: 'none', borderRadius: '16px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 0 10px #10b981' }}>
               🏛️ DATA CENTER 3D
             </button>
-           <nav style={{ display: 'flex', gap: '12px', fontSize: '11px', alignItems: 'center', marginLeft: '10px' }}>
-  <Link href="/" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>
-    início
-  </Link>
-  <span style={{ color: '#00f0ff' }}>|</span>
-  <span style={{ color: '#fff', cursor: 'pointer' }} onClick={() => setAbaMuralAtiva('scraps')}>
-    recados
-  </span>
-  <span style={{ color: '#00f0ff' }}>|</span>
-  <Link href="/" style={{ color: '#00f0ff', textDecoration: 'none', fontWeight: 'bold' }}>
-    Emanuel.OS ➔
-  </Link>
-</nav>
+
+            <nav style={{ display: 'flex', gap: '12px', fontSize: '11px', alignItems: 'center', marginLeft: '10px' }}>
+              <Link href="/" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>
+                início
+              </Link>
+              <span style={{ color: '#00f0ff' }}>|</span>
+              <span style={{ color: '#fff', cursor: 'pointer' }} onClick={() => setAbaMuralAtiva('scraps')}>
+                recados
+              </span>
+              <span style={{ color: '#00f0ff' }}>|</span>
+              <Link href="/" style={{ color: '#00f0ff', textDecoration: 'none', fontWeight: 'bold' }}>
+                Emanuel.OS ➔
+              </Link>
+            </nav>
           </div>
         </header>
 
@@ -933,7 +1038,7 @@ export default function MapaOrkutSocial3D() {
           {/* COLUNA ESQUERDA: FOTO, AVATAR E MENU */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ backgroundColor: 'rgba(8, 15, 30, 0.9)', border: '1px solid #00f0ff', borderRadius: '12px', padding: '12px', textAlign: 'center', boxShadow: '0 0 20px rgba(0,240,255,0.15)' }}>
-              
+
               {/* IMAGEM DE PERFIL / AVATAR */}
               {perfilUsuario.avatarUrl ? (
                 <div style={{ position: 'relative', width: '100%', height: '180px', borderRadius: '10px', overflow: 'hidden', border: '2px solid #00f0ff', marginBottom: '10px' }}>
@@ -941,7 +1046,12 @@ export default function MapaOrkutSocial3D() {
                   <button onClick={() => setModalAvatarAberta(true)} style={{ position: 'absolute', bottom: '5px', right: '5px', padding: '4px 8px', backgroundColor: 'rgba(0,0,0,0.8)', color: '#00f0ff', border: '1px solid #00f0ff', borderRadius: '6px', fontSize: '9px', cursor: 'pointer' }}>✏️ Trocar Avatar</button>
                 </div>
               ) : (
-                <MiniRobotocProfileCard3D confiavel="{perfilUsuario.confiavel}" legal="{perfilUsuario.legal}" sexy="{perfilUsuario.sexy}"/>
+                <MiniRobotocProfileCard3D
+                  confiavel={perfilUsuario.confiavel}
+                  legal={perfilUsuario.legal}
+                  sexy={perfilUsuario.sexy}
+                  unidadeDestaque={unidadeAtiva}
+                />
               )}
 
               <div style={{ marginTop: '8px', display: 'flex', gap: '6px', justifyContent: 'center' }}>
@@ -976,14 +1086,31 @@ export default function MapaOrkutSocial3D() {
 
           {/* COLUNA CENTRAL: BIO, SELOS, MURAIS */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            
+
             {/* 1º QUADRADINHO: PERFIL, BIO, SELOS */}
             <div style={{ backgroundColor: 'rgba(8, 15, 30, 0.9)', border: '1px solid rgba(0, 240, 255, 0.4)', borderRadius: '12px', padding: '14px', transition: 'all 0.3s ease' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: blocoPerfilExpandido ? '8px' : '0' }}>
                 <h1 style={{ fontSize: '18px', color: '#00f0ff', margin: 0, fontWeight: 'bold' }}>{perfilUsuario.nome}</h1>
-                <button onClick={() => setBlocoPerfilExpandido(!blocoPerfilExpandido)} style={{ background: 'none', border: 'none', color: '#00f0ff', fontSize: '13px', cursor: 'pointer', fontWeight: 'bold', padding: '2px 6px', lineHeight: 1 }}>
-                  {blocoPerfilExpandido ? '▲' : '▼'}
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    onClick={() => setPulsoRedeAtivo(!pulsoRedeAtivo)}
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      border: '1px solid #38bdf8',
+                      backgroundColor: pulsoRedeAtivo ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+                      color: '#7dd3fc',
+                      fontSize: '9px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {pulsoRedeAtivo ? '⚡ Órbita 3D Ativa' : '⚪ Órbita Padrão'}
+                  </button>
+                  <button onClick={() => setBlocoPerfilExpandido(!blocoPerfilExpandido)} style={{ background: 'none', border: 'none', color: '#00f0ff', fontSize: '13px', cursor: 'pointer', fontWeight: 'bold', padding: '2px 6px', lineHeight: 1 }}>
+                    {blocoPerfilExpandido ? '▲' : '▼'}
+                  </button>
+                </div>
               </div>
 
               {blocoPerfilExpandido && (
@@ -1234,7 +1361,17 @@ export default function MapaOrkutSocial3D() {
                     {m.ativo ? (
                       <span style={{ fontSize: '8px', color: '#00f0ff', backgroundColor: 'rgba(0,240,255,0.1)', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>Em Uso</span>
                     ) : (
-                      <button onClick={() => setMascotes(prev => prev.map(item => ({ ...item, ativo: item.id === m.id })))} style={{ fontSize: '8px', backgroundColor: '#1e293b', color: '#fff', border: 'none', padding: '2px 6px', borderRadius: '4px', cursor: 'pointer' }}>Usar</button>
+                      <button
+                        onClick={() => {
+                          setMascotes(prev => prev.map(item => ({ ...item, ativo: item.id === m.id })));
+                          if (m.nome.toLowerCase().includes('vegatocnyx')) setUnidadeAtiva('vegatocnyx');
+                          else if (m.nome.toLowerCase().includes('robotoc')) setUnidadeAtiva('robotoc');
+                          else setUnidadeAtiva('dupla');
+                        }}
+                        style={{ fontSize: '8px', backgroundColor: '#1e293b', color: '#fff', border: 'none', padding: '2px 6px', borderRadius: '4px', cursor: 'pointer' }}
+                      >
+                        Usar
+                      </button>
                     )}
                   </div>
                 ))}
@@ -1336,12 +1473,12 @@ export default function MapaOrkutSocial3D() {
           </div>
         )}
 
-        {/* CHAT MINI-ROBOTOC */}
+        {/* CHAT MINI-ROBOTOC & VEGATOCNYX */}
         {chatMiniRobotocAberto && (
           <div style={{ position: 'fixed', bottom: '30px', left: '30px', width: '380px', height: '420px', backgroundColor: 'rgba(8, 15, 30, 0.96)', border: '2px solid #ed2580', borderRadius: '16px', boxShadow: '0 0 35px rgba(237, 37, 128, 0.4)', zIndex: 1100, backdropFilter: 'blur(15px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <div style={{ padding: '12px', backgroundColor: '#020617', borderBottom: '1px solid #ed2580', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '18px' }}>🤖</span>
+                <span style={{ fontSize: '18px' }}>🤖✨</span>
                 <span style={{ fontSize: '12px', color: '#ed2580', fontWeight: 'bold' }}>Orkut Social em Chat Futurista 3D</span>
               </div>
               <button onClick={() => setChatMiniRobotocAberto(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 'bold' }}>✕</button>
@@ -1357,7 +1494,7 @@ export default function MapaOrkutSocial3D() {
             </div>
 
             <form onSubmit={enviarPerguntaMiniRobotoc} style={{ padding: '8px', backgroundColor: '#020617', borderTop: '1px solid rgba(237,37,128,0.3)', display: 'flex', gap: '6px' }}>
-              <input type="text" placeholder="Pergunte ao Mini-ROBOTOC..." value={inputChat} onChange={(e) => setInputChat(e.target.value)} style={{ flexGrow: 1, padding: '6px 10px', fontSize: '10px', border: '1px solid #ed2580', borderRadius: '6px', backgroundColor: '#09090b', color: '#fff', outline: 'none' }} />
+              <input type="text" placeholder="Pergunte ao Mini-ROBOTOC ou Vegatocnyx..." value={inputChat} onChange={(e) => setInputChat(e.target.value)} style={{ flexGrow: 1, padding: '6px 10px', fontSize: '10px', border: '1px solid #ed2580', borderRadius: '6px', backgroundColor: '#09090b', color: '#fff', outline: 'none' }} />
               <button type="submit" style={{ padding: '6px 12px', backgroundColor: '#ed2580', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>Enviar</button>
             </form>
           </div>
@@ -1403,14 +1540,14 @@ export default function MapaOrkutSocial3D() {
           </div>
         )}
 
-        {/* OVERLAY ROBOTOC DATA CENTER */}
+        {/* OVERLAY ROBOTOC & VEGATOCNYX DATA CENTER */}
         {mostrarOverlayRobotoc && (
           <div style={{ position: 'fixed', top: '15%', left: '50%', transform: 'translateX(-50%)', backgroundColor: 'rgba(8,15,30,0.96)', border: '2px solid #00f0ff', borderRadius: '20px', padding: '20px', zIndex: 1000, width: '420px', color: '#fff', boxShadow: '0 0 40px rgba(0,240,255,0.4)', backdropFilter: 'blur(20px)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #00f0ff', paddingBottom: '8px', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '13px', color: '#00f0ff', fontWeight: 'bold' }}>🤖 ROBOTOC DATA CENTER & NUVEM</h3>
+              <h3 style={{ margin: 0, fontSize: '13px', color: '#00f0ff', fontWeight: 'bold' }}>🤖✨ ROBOTOC & VEGATOCNYX DATA CENTER</h3>
               <button onClick={() => setMostrarOverlayRobotoc(false)} style={{ background: 'none', border: 'none', color: '#ff007f', fontSize: '18px', cursor: 'pointer', fontWeight: 'bold' }}>✕</button>
             </div>
-            
+
             <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
               <button onClick={() => setNuvemSelecionada('google')} style={{ flex: 1, padding: '8px', borderRadius: '8px', border: 'none', backgroundColor: nuvemSelecionada === 'google' ? '#4285f4' : '#1e293b', color: '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>Google Drive</button>
               <button onClick={() => setNuvemSelecionada('apple')} style={{ flex: 1, padding: '8px', borderRadius: '8px', border: 'none', backgroundColor: nuvemSelecionada === 'apple' ? '#fff' : '#1e293b', color: nuvemSelecionada === 'apple' ? '#000' : '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>Apple iCloud</button>
@@ -1418,7 +1555,7 @@ export default function MapaOrkutSocial3D() {
             </div>
 
             <div style={{ backgroundColor: '#020617', padding: '10px', borderRadius: '10px', border: '1px solid rgba(0,240,255,0.2)', marginBottom: '12px' }}>
-              <span style={{ fontSize: '10px', color: '#00f0ff', fontWeight: 'bold', display: 'block' }}>ESTADO DO NÓ ORBITAL: ONLINE</span>
+              <span style={{ fontSize: '10px', color: '#00f0ff', fontWeight: 'bold', display: 'block' }}>ESTADO DO NÓ ORBITAL: ONLINE ({unidadeAtiva.toUpperCase()})</span>
               <span style={{ fontSize: '10px', color: '#e2e8f0' }}>Nuvem em uso: <b>{nuvemSelecionada.toUpperCase()}</b></span>
             </div>
 

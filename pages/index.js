@@ -13,10 +13,8 @@ import DancaRobotocVegatocnyx from '../components/dancarobotocvegatocnyx';
 // Importação do Módulo de Inteligência Robotoc (Microfone Futurístico & buscarobotoc)
 import { InteligenciaRobotocVegatocnyx } from '../components/InteligenciaRobotocVegatocnyx';
 
-// Bibliotecas para geração de documentos
+// Biblioteca para geração de documentos
 import { jsPDF } from "jspdf";
-import { Document, Packer, Paragraph, TextRun } from "docx";
-import pptxgen from "pptxgenjs";
 
 // Importação do Componente Yu-Gi-Oh! 3D
 import YugiohDuelLinks3D from '../components/YugiohDuelLinks3D';
@@ -864,7 +862,7 @@ function AgentPanelModule() {
 const PERGUNTAS_SISTEMA_SUGERIDAS = [
   {
     pergunta: 'Quantos mapas existem no Emanuel.OS?',
-    resposta: 'O Emanuel.OS conta com 14 mapas ativos, incluindo o novo Mapa Projeto Primos 2 Esmola Conjunto, além de Terrestre, Orkut, Espacial, Ressonância, Patologia, IA 3D, Antiguidades, Quântico, Aeroespacial, Eleições 2026 3D, PG Matemático 3D, Agroflorestal 3D e Cidades Inteligentes Futurístico 3D.'
+    resposta: 'O Emanuel.OS conta com 15 mapas ativos, incluindo o Conserto de Equipamentos 3D e o Projeto Primos 2 Esmola Conjunto, além de Terrestre, Orkut, Espacial, Ressonância, Patologia, IA 3D, Antiguidades, Quântico, Aeroespacial, Eleições 2026 3D, PG Matemático 3D, Agroflorestal 3D e Cidades Inteligentes Futurístico 3D.'
   },
   {
     pergunta: 'Como funciona o Mapa Projeto Primos 2 Esmola Conjunto?',
@@ -1011,10 +1009,10 @@ function MiniRobotocAssistant3D({ onClose }) {
     setOradorAtual(orador);
 
     const matchSistema = PERGUNTAS_SISTEMA_SUGERIDAS.find(p =>
-      texto.toLowerCase().includes('mapa') && p.pergunta.toLowerCase().includes('mapas') ||
-      texto.toLowerCase().includes('esmola') && p.pergunta.toLowerCase().includes('esmola') ||
-      texto.toLowerCase().includes('seguran') && p.pergunta.toLowerCase().includes('segurança') ||
-      texto.toLowerCase().includes('jogo') && p.pergunta.toLowerCase().includes('3d')
+      (texto.toLowerCase().includes('mapa') && p.pergunta.toLowerCase().includes('mapas')) ||
+      (texto.toLowerCase().includes('esmola') && p.pergunta.toLowerCase().includes('esmola')) ||
+      (texto.toLowerCase().includes('seguran') && p.pergunta.toLowerCase().includes('segurança')) ||
+      (texto.toLowerCase().includes('jogo') && p.pergunta.toLowerCase().includes('3d'))
     );
 
     let resultadoTexto = "";
@@ -1079,7 +1077,7 @@ function MiniRobotocAssistant3D({ onClose }) {
     miniVegatocRef.current = miniVegatoc;
     pointerArmRef.current = robotParts.leftElbowGroup;
 
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
     let animationId;
 
     const animate = () => {
@@ -1113,10 +1111,11 @@ function MiniRobotocAssistant3D({ onClose }) {
     };
     animate();
 
+    const mountNode = mountRef.current;
     return () => {
       cancelAnimationFrame(animationId);
-      if (mountRef.current && renderer.domElement) {
-        mountRef.current.removeChild(renderer.domElement);
+      if (mountNode && renderer.domElement && mountNode.contains(renderer.domElement)) {
+        mountNode.removeChild(renderer.domElement);
       }
     };
   }, []);
@@ -1290,7 +1289,7 @@ function MiniRobotocSidebarNotes({ addLogTerminal }) {
   const [abaAtiva, setAbaAtiva] = useState('notas');
 
   const [notas, setNotas] = useState([
-    { id: 1, titulo: 'Anotações Mestre Kernel', conteudo: 'Mapeamento quântico de 14 Nós AGI ativo no Emanuel.OS.', data: new Date().toLocaleTimeString('pt-BR') }
+    { id: 1, titulo: 'Anotações Mestre Kernel', conteudo: 'Mapeamento quântico de 15 Nós AGI ativo no Emanuel.OS.', data: new Date().toLocaleTimeString('pt-BR') }
   ]);
   const [lixeira, setLixeira] = useState([]);
 
@@ -1404,7 +1403,7 @@ function MiniRobotocSidebarNotes({ addLogTerminal }) {
     scene.add(robotGroup);
 
     let animId;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
@@ -1417,9 +1416,13 @@ function MiniRobotocSidebarNotes({ addLogTerminal }) {
     };
     animate();
 
+    const mountNode = robotMountRef.current;
     return () => {
-      cancelAnimationFrame(animId);
-      if (robotMountRef.current && renderer.domElement) robotMountRef.current.removeChild(renderer.domElement);
+      if (animId) cancelAnimationFrame(animId);
+      if (mountNode && renderer.domElement && mountNode.contains(renderer.domElement)) {
+        mountNode.removeChild(renderer.domElement);
+      }
+      renderer.dispose();
     };
   }, []);
 
@@ -2059,7 +2062,7 @@ function PainelDevSplitScreen({ onClose }) {
         "  ai-optimize-core  -> Otimiza rotinas WebGL e sintaxe de baixo nível",
         "  ai-generate-code  -> Gera boilerplate automático na linguagem exótica selecionada",
         "  ai-scan-security  -> Executa varredura profunda de segurança de 7 camadas",
-        "  sys-info-em        -> Exibe o estado em tempo real dos 14 mapas e periféricos"
+        "  sys-info-em        -> Exibe o estado em tempo real dos 15 mapas e periféricos"
       ];
     } else if (cmd === 'ai-optimize-core') {
       res = ["⚡ IA EM Power Shell: Código compilado, vetores paralelizados e otimização concluída."];
@@ -2068,7 +2071,7 @@ function PainelDevSplitScreen({ onClose }) {
     } else if (cmd === 'ai-scan-security') {
       res = ["🛡️ IA EM Power Shell: Varredura de 7 Camadas concluída. 0 vulnerabilidades no Kernel!"];
     } else if (cmd === 'sys-info-em') {
-      res = ["🌐 STATUS DA REDE: 14 Mapas Sincronizados | Android 16 Neural OS EM: Ativo | Periféricos: OK"];
+      res = ["🌐 STATUS DA REDE: 15 Mapas Sincronizados | Android 16 Neural OS EM: Ativo | Periféricos: OK"];
     } else {
       res = [`PS C:\\EmanuelOS\\Kernel> ${cmd} : O comando não foi reconhecido. Tente 'help-em'.`];
     }
@@ -2686,6 +2689,7 @@ function VitrineVirtual3D({ modoAtual, onSelectModo, onRequestBluetoothConnectio
       if (modoAtual === 'mapa_agroflorestal') mapColor = 0x15803d;
       if (modoAtual === 'mapa_cidadesinteligentes') mapColor = 0x00f0ff;
       if (modoAtual === 'mapa_primos2esmola') mapColor = 0xfacc15;
+      if (modoAtual === 'mapa_consertoequipamentos') mapColor = 0x38bdf8;
 
       const mapMesh = new THREE.Mesh(mapGeo, new THREE.MeshStandardMaterial({ color: mapColor, wireframe: true }));
       mapMesh.position.y = 0.8;
@@ -2780,7 +2784,8 @@ function WindowDevPanelRobotoc({ onClose, onRequestBluetooth }) {
     { id: 'mapa_geometric3d', nome: '📐 PG Matemático 3D', rota: '/geometricMap3D' },
     { id: 'mapa_agroflorestal', nome: '🌲 Agroflorestal', rota: '/mapaagroflorestal' },
     { id: 'mapa_cidadesinteligentes', nome: '🏙️ Cidades Inteligentes', rota: '/cidadesinteligentesfuturistico' },
-    { id: 'mapa_primos2esmola', nome: '💛 Primos 2 Esmola', rota: '/projetoprimos2esmolaconjunto' }
+    { id: 'mapa_primos2esmola', nome: '💛 Primos 2 Esmola', rota: '/projetoprimos2esmolaconjunto' },
+    { id: 'mapa_consertoequipamentos', nome: '🛠️ Conserto Equipamentos 3D', rota: '/consertodeequipamentos' }
   ];
 
   const handleMouseDownHeader = (e) => {
@@ -2919,7 +2924,7 @@ export default function EmanuelOSCore() {
   const [holoMapAberto, setHoloMapAberto] = useState(false);
   const [dancaPalcoAberto, setDancaPalcoAberto] = useState(false);
 
-  const [links3D, setLinks3D] = useState([
+  const [links3D] = useState([
     { id: 1, tipo: 'youtube', titulo: 'Canal YouTube Emanuel', url: meusDadosReais.youtube, icone: '▶️', nuvem: 'google' },
     { id: 2, tipo: 'tiktok', titulo: 'TikTok Emanuel', url: meusDadosReais.tiktok, icone: '🎵', nuvem: 'custom' },
     { id: 3, tipo: 'instagram', titulo: 'Instagram Oficial', url: meusDadosReais.instagram, icone: '📸', nuvem: 'apple' },
@@ -3064,7 +3069,7 @@ export default function EmanuelOSCore() {
   const earthInteriorGroupRef = useRef(null);
 
   const frasesRobotoc = [
-    "Núcleo Emanuel ponto O S versão sete ponto zero sincronizado. Todos os quatorze mapas operacionais.",
+    "Núcleo Emanuel ponto O S versão sete ponto zero sincronizado. Todos os quinze mapas operacionais.",
     "Monitorando disco voador interplanetário, sistema solar 3D, satélites e servidores G-AGI em tempo real.",
     "Integridade de sete camadas verificada. Navegação segura ativada.",
     "Pronto para executar seus comandos na Workstation versão sete ponto zero.",
@@ -3804,7 +3809,7 @@ export default function EmanuelOSCore() {
     window.addEventListener('mouseup', handleMouseUp);
 
     let animationFrameId;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
@@ -4041,23 +4046,29 @@ export default function EmanuelOSCore() {
             <form onSubmit={validarEtapa2Telefone} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>📱 2ª Etapa: Telefone Mestre Autorizado</span>
               <input type="text" value={telefoneDigitado} onChange={(e) => setTelefoneDigitado(e.target.value)} placeholder="Ex: 88981493989" style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '12px', outline: 'none' }} />
-              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>⚡ Próxima Etapa</button>
+              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+                ⚡ Verificar Telefone
+              </button>
             </form>
           )}
 
           {etapaSeguranca === 3 && (
             <form onSubmit={validarEtapa3Pin} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>🔢 3ª Etapa: PIN Mestre de Acesso</span>
-              <input type="password" maxLength={4} value={pinDigitado} onChange={(e) => setPinDigitado(e.target.value)} placeholder="PIN (4 dígitos)" style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '14px', letterSpacing: '4px', outline: 'none' }} />
-              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>⚡ Validar PIN</button>
+              <input type="password" value={pinDigitado} onChange={(e) => setPinDigitado(e.target.value)} placeholder="PIN (4 dígitos)..." style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '12px', outline: 'none' }} />
+              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+                ⚡ Verificar PIN
+              </button>
             </form>
           )}
 
           {etapaSeguranca === 4 && (
             <form onSubmit={validarEtapa4Email} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>📧 4ª Etapa: E-mail Autorizado</span>
-              <input type="email" value={emailDigitado} onChange={(e) => setEmailDigitado(e.target.value)} placeholder="leeheroi123@gmail.com" style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '12px', outline: 'none' }} />
-              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>⚡ Confirmar E-mail</button>
+              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>✉️ 4ª Etapa: E-mail Autorizado</span>
+              <input type="email" value={emailDigitado} onChange={(e) => setEmailDigitado(e.target.value)} placeholder="Digite seu e-mail..." style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '12px', outline: 'none' }} />
+              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+                ⚡ Verificar E-mail
+              </button>
             </form>
           )}
 
@@ -4065,33 +4076,34 @@ export default function EmanuelOSCore() {
             <form onSubmit={validarEtapa5Chave} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>🔑 5ª Etapa: Palavra-Chave Mestre</span>
               <input type="password" value={chaveDigitada} onChange={(e) => setChaveDigitada(e.target.value)} placeholder="Chave Mestre..." style={{ padding: '10px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f8fafc', color: '#0284c7', textAlign: 'center', fontSize: '12px', outline: 'none' }} />
-              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>⚡ Validar Palavra-Chave</button>
+              <button type="submit" style={{ padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+                ⚡ Verificar Chave
+              </button>
             </form>
           )}
 
           {etapaSeguranca === 6 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>🧩 6ª Etapa: Sequência Ticons gevaGifs</span>
-              <p style={{ fontSize: '9px', color: '#64748b', margin: 0 }}>Selecione: 🔥 ➔ avatar_ninja.png ➔ gif_animado.gif</p>
+              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>🎯 6ª Etapa: Sequência Ticons gevaGifs</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                {availableOptions.map((opt, i) => (
-                  <button key={i} onClick={() => handleSelectOptionTicons(opt)} style={{ padding: '8px', backgroundColor: '#f0f9ff', border: '1px solid #00f0ff', borderRadius: '6px', color: '#0284c7', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-                    {opt.value}
+                {availableOptions.map((opt, idx) => (
+                  <button key={idx} onClick={() => handleSelectOptionTicons(opt)} style={{ padding: '8px', borderRadius: '8px', border: '1px solid #00f0ff', backgroundColor: '#f0f9ff', color: '#0284c7', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
+                    {opt.value} <span style={{ display: 'block', fontSize: '8px' }}>{opt.label}</span>
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: '9px', color: '#64748b' }}>Selecionado: {selectedSequence.join(' ➔ ') || 'Nenhum'}</span>
+              <span style={{ fontSize: '9px', color: '#64748b' }}>Selecionados: {selectedSequence.join(' → ') || 'Nenhum'}</span>
             </div>
           )}
 
           {etapaSeguranca === 7 && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>📲 7ª Etapa: QR Code Mestre</span>
-              <div style={{ backgroundColor: '#fff', padding: '10px', borderRadius: '10px', border: '2px solid #00f0ff' }}>
-                <QRCodeSVG value={qrPayload} size={110} />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 'bold' }}>📱 7ª Etapa: Verificação Final QR Code</span>
+              <div style={{ background: '#fff', padding: '10px', borderRadius: '10px', border: '2px solid #00f0ff' }}>
+                <QRCodeSVG value={qrPayload} size={130} />
               </div>
-              <button onClick={executarEscaneamentoQRCode7aCamada} disabled={qrCodeValidando} style={{ width: '100%', padding: '10px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
-                {qrCodeValidando ? '⏳ Sincronizando...' : '✅ Desbloquear Emanuel.OS'}
+              <button onClick={executarEscaneamentoQRCode7aCamada} disabled={qrCodeValidando} style={{ width: '100%', padding: '10px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+                {qrCodeValidando ? '⏳ Sincronizando Acesso...' : '🔓 Entrar no Sistema Emanuel.OS'}
               </button>
             </div>
           )}
@@ -4101,211 +4113,250 @@ export default function EmanuelOSCore() {
   }
 
   return (
-    <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: '#030712', fontFamily: 'sans-serif' }}>
+    <div style={{ width: '100vw', height: '100vh', backgroundColor: '#030712', position: 'relative', overflow: 'hidden', display: 'flex', fontFamily: 'sans-serif' }}>
       <Head>
-        <title>Emanuel.OS v7.0 Workstation | Globo 3D, Sistema Solar & 14 Mapas</title>
+        <title>Emanuel.OS v7.0 | Workstation Core & ROBOTOC 3D</title>
       </Head>
 
-      {/* PAINEL ESQUERDO / MENU LATERAL RETRÁTIL */}
-      <div style={{
-        width: sidebarAberta ? '320px' : '0px',
-        height: '100vh',
-        backgroundColor: 'rgba(15, 23, 42, 0.96)',
-        borderRight: sidebarAberta ? '2px solid #00f0ff' : 'none',
-        transition: 'width 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        zIndex: 120,
-        color: '#f8fafc',
-        padding: sidebarAberta ? '14px' : '0px',
-        boxSizing: 'border-box',
-        flexShrink: 0
-      }}>
-        {sidebarAberta && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(0,240,255,0.3)', paddingBottom: '8px' }}>
-              <strong style={{ fontSize: '12px', color: '#00f0ff' }}>🌐 14 MAPAS ATIVOS NO SISTEMA</strong>
-              <button onClick={() => setSidebarAberta(false)} style={{ background: 'none', border: 'none', color: '#00f0ff', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}>✕</button>
+      <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+        <div style={{ width: modoDevSplit ? '50%' : '100%', height: '100%', position: 'relative', transition: 'width 0.3s ease', display: 'flex', flexDirection: 'column' }}>
+
+          {/* 🔝 --- BARRA SUPERIOR --- */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px', backgroundColor: 'rgba(255, 255, 255, 0.92)', borderBottom: '2px solid #00f0ff', zIndex: 100, backdropFilter: 'blur(15px)', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <button onClick={() => setSidebarAberta(!sidebarAberta)} style={{ padding: '6px 12px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
+                {sidebarAberta ? '✕ Menu' : '☰ Mapas & Redes'}
+              </button>
+
+              <strong style={{ color: '#0284c7', fontSize: '14px', fontWeight: '900', letterSpacing: '0.5px' }}>
+                EMANUEL<span style={{ color: '#00f0ff' }}>.OS</span> v7.0
+              </strong>
+
+              <button onClick={() => setAndroidHudOpen(!androidHudOpen)} style={{ padding: '5px 10px', backgroundColor: '#f0f9ff', border: '1px solid #0284c7', color: '#0284c7', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🤖 Android OS EM
+              </button>
+
+              <button onClick={() => setModoDevSplit(!modoDevSplit)} style={{ padding: '5px 10px', backgroundColor: modoDevSplit ? '#00f0ff' : '#f0f9ff', border: '1px solid #00f0ff', color: modoDevSplit ? '#000' : '#0284c7', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                💻 Dev Núcleo
+              </button>
+
+              <button onClick={() => setJanelaRobotocDevAberta(!janelaRobotocDevAberta)} style={{ padding: '5px 10px', backgroundColor: '#f0f9ff', border: '1px solid #00f0ff', color: '#0284c7', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                💎 Vitrine 3D
+              </button>
+
+              <button onClick={() => setModalCreatorStudioAberto(true)} style={{ padding: '5px 10px', backgroundColor: '#f0f9ff', border: '1px solid #0284c7', color: '#0284c7', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                📊 Studio IA
+              </button>
+
+              <button onClick={() => setHoloMapAberto(true)} style={{ padding: '5px 10px', backgroundColor: '#f0f9ff', border: '1px solid #0284c7', color: '#0284c7', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🌐 Holograma 3D
+              </button>
+
+              <button onClick={() => setDancaPalcoAberto(true)} style={{ padding: '5px 10px', backgroundColor: '#f0f9ff', border: '1px solid #ec4899', color: '#be185d', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🕺 Palco Dança
+              </button>
+
+              <button onClick={() => setJogoEspacial3DAberto(true)} style={{ padding: '5px 10px', backgroundColor: '#0284c7', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🎮 Jogo 3D
+              </button>
+
+              <button onClick={() => setYugiohGameAberto(true)} style={{ padding: '5px 10px', backgroundColor: '#ec4899', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🃏 Yu-Gi-Oh! 3D
+              </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <Link href="/mapa" style={{ padding: '7px 10px', backgroundColor: 'rgba(2,132,199,0.2)', border: '1px solid #38bdf8', borderRadius: '8px', color: '#e0f2fe', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                1. 🌍 Mapa Terrestre 3D
-              </Link>
-              <Link href="/mapa-orkut" style={{ padding: '7px 10px', backgroundColor: 'rgba(234,88,12,0.2)', border: '1px solid #fb923c', borderRadius: '8px', color: '#ffedd5', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                2. 🧡 Mapa Orkut Retro 3D
-              </Link>
-              <Link href="/espacial" style={{ padding: '7px 10px', backgroundColor: 'rgba(56,189,248,0.2)', border: '1px solid #00f0ff', borderRadius: '8px', color: '#e0f2fe', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                3. 🪐 Mapa Espacial & Estrelas 3D
-              </Link>
-              <Link href="/mapa-ressonancia" style={{ padding: '7px 10px', backgroundColor: 'rgba(6,182,212,0.2)', border: '1px solid #22d3ee', borderRadius: '8px', color: '#cffafe', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                4. 🧬 Mapa de Ressonância 3D
-              </Link>
-              <Link href="/mapa-patologia" style={{ padding: '7px 10px', backgroundColor: 'rgba(239,68,68,0.2)', border: '1px solid #f87171', borderRadius: '8px', color: '#fee2e2', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                5. 🔬 Mapa de Patologia 3D
-              </Link>
-              <Link href="/mapa-ia" style={{ padding: '7px 10px', backgroundColor: 'rgba(244,63,94,0.2)', border: '1px solid #fb7185', borderRadius: '8px', color: '#ffe4e6', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                6. ⚡ Mapa Neural IA 3D
-              </Link>
-              <Link href="/mapa-antiguidades" style={{ padding: '7px 10px', backgroundColor: 'rgba(217,119,6,0.2)', border: '1px solid #fbbf24', borderRadius: '8px', color: '#fef3c7', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                7. 🏛️ Mapa Antiguidades 3D
-              </Link>
-              <Link href="/mapa-quantico" style={{ padding: '7px 10px', backgroundColor: 'rgba(168,85,247,0.2)', border: '1px solid #c084fc', borderRadius: '8px', color: '#f3e8ff', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                8. ⚛️ Mapa Quântico 3D
-              </Link>
-              <Link href="/mapaaeroespacial" style={{ padding: '7px 10px', backgroundColor: 'rgba(139,92,246,0.2)', border: '1px solid #a78bfa', borderRadius: '8px', color: '#ede9fe', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                9. 🛸 Mapa Aeroespacial 3D
-              </Link>
-              <Link href="/MapaEleicoesBrasil20263D" style={{ padding: '7px 10px', backgroundColor: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: '8px', color: '#d1fae5', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                10. 🗳️ Mapa Eleições Brasil 2026 3D
-              </Link>
-              <Link href="/geometricMap3D" style={{ padding: '7px 10px', backgroundColor: 'rgba(217,70,239,0.2)', border: '1px solid #e879f9', borderRadius: '8px', color: '#fae8ff', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                11. 📐 Mapa Geométrico & PG 3D
-              </Link>
-              <Link href="/mapaagroflorestal" style={{ padding: '7px 10px', backgroundColor: 'rgba(21,128,61,0.25)', border: '1px solid #4ade80', borderRadius: '8px', color: '#dcfce7', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                12. 🌲 Mapa Agroflorestal 3D
-              </Link>
-              <Link href="/cidadesinteligentesfuturistico" style={{ padding: '7px 10px', backgroundColor: 'rgba(0,240,255,0.18)', border: '1px solid #00f0ff', borderRadius: '8px', color: '#e0f2fe', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                13. 🏙️ Cidades Inteligentes Futurístico 3D
-              </Link>
-              <Link href="/projetoprimos2esmolaconjunto" style={{ padding: '7px 10px', backgroundColor: 'rgba(250,204,21,0.22)', border: '1px solid #facc15', borderRadius: '8px', color: '#fef9c3', textDecoration: 'none', fontSize: '10px', fontWeight: 'bold' }}>
-                14. 💛 Projeto Primos 2 Esmola Conjunto 3D
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ÁREA PRINCIPAL (GLOBO 3D + HUD) */}
-      <div style={{ flex: modoDevSplit ? '0 0 54%' : '1 1 auto', height: '100vh', position: 'relative', overflow: 'hidden' }}>
-        <div ref={mountRef} style={{ width: '100%', height: '100%', cursor: 'grab' }} />
-
-        {/* BARRA SUPERIOR FLUTUANTE */}
-        <div style={{
-          position: 'absolute', top: '12px', left: '12px', right: '12px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          flexWrap: 'wrap', gap: '8px', zIndex: 90, pointerEvents: 'none'
-        }}>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', pointerEvents: 'auto' }}>
-            <button onClick={() => setSidebarAberta(!sidebarAberta)} style={{ padding: '7px 12px', backgroundColor: 'rgba(2, 132, 199, 0.9)', color: '#fff', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              ☰ 14 Mapas
-            </button>
-            <button onClick={() => setJanelaRobotocDevAberta(!janelaRobotocDevAberta)} style={{ padding: '7px 12px', backgroundColor: 'rgba(255,255,255,0.9)', color: '#0284c7', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🏛️ Vitrine 3D
-            </button>
-            <button onClick={() => setModoDevSplit(!modoDevSplit)} style={{ padding: '7px 12px', backgroundColor: 'rgba(255,255,255,0.9)', color: '#0284c7', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              💻 Dev Núcleo
-            </button>
-            <button onClick={() => setModalCreatorStudioAberto(true)} style={{ padding: '7px 12px', backgroundColor: 'rgba(255,255,255,0.9)', color: '#0284c7', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              📊 Creator Studio
-            </button>
-            <button onClick={() => setAndroidHudOpen(!androidHudOpen)} style={{ padding: '7px 12px', backgroundColor: 'rgba(255,255,255,0.9)', color: '#0284c7', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🤖 Android HUD
-            </button>
-            <button onClick={() => setMiniAssistantAberto(!miniAssistantAberto)} style={{ padding: '7px 12px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🤖💖 Assistentes 3D
-            </button>
-            <button onClick={() => setJogoEspacial3DAberto(true)} style={{ padding: '7px 12px', backgroundColor: 'rgba(168,85,247,0.9)', color: '#fff', border: '1px solid #e879f9', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🎮 Jogo 3D
-            </button>
-            <button onClick={() => setYugiohGameAberto(true)} style={{ padding: '7px 12px', backgroundColor: 'rgba(236,72,153,0.92)', color: '#fff', border: '1px solid #f9a8d4', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🃏 Yu-Gi-Oh! 3D
-            </button>
-            <button onClick={() => setHoloMapAberto(true)} style={{ padding: '7px 12px', backgroundColor: 'rgba(14,165,233,0.9)', color: '#fff', border: '1px solid #00f0ff', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🌐 HoloMap
-            </button>
-            <button onClick={() => setDancaPalcoAberto(true)} style={{ padding: '7px 12px', backgroundColor: 'rgba(217,70,239,0.9)', color: '#fff', border: '1px solid #f0abfc', borderRadius: '10px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>
-              💃 Palco 3D
-            </button>
-          </div>
-
-          <div style={{ pointerEvents: 'auto', backgroundColor: 'rgba(15, 23, 42, 0.85)', border: '1px solid #00f0ff', borderRadius: '10px', padding: '6px 12px', color: '#00f0ff', fontSize: '11px', fontWeight: 'bold' }}>
-            🕒 {horaAtual}
-          </div>
-        </div>
-
-        {/* BARRA DE BUSCA & CONTROLES DO GLOBO 3D */}
-        <div style={{
-          position: 'absolute', bottom: '16px', left: '16px', maxWidth: '370px', width: 'calc(100% - 32px)',
-          backgroundColor: 'rgba(15, 23, 42, 0.88)', border: '1.5px solid #00f0ff',
-          borderRadius: '16px', padding: '12px', color: '#fff', zIndex: 95, backdropFilter: 'blur(12px)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <strong style={{ fontSize: '10.5px', color: '#00f0ff' }}>🌍 RADAR GLOBAL 3D & COMANDOS ROBOTOC</strong>
-            <div style={{ display: 'flex', gap: '4px' }}>
-              <button onClick={() => setTamanhoFonteBusca(f => Math.max(9, f - 1))} style={{ padding: '2px 6px', fontSize: '9px', borderRadius: '4px', border: '1px solid #38bdf8', background: 'transparent', color: '#fff', cursor: 'pointer' }}>A-</button>
-              <button onClick={() => setTamanhoFonteBusca(f => Math.min(15, f + 1))} style={{ padding: '2px 6px', fontSize: '9px', borderRadius: '4px', border: '1px solid #38bdf8', background: 'transparent', color: '#fff', cursor: 'pointer' }}>A+</button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#0284c7', fontFamily: 'monospace' }}>🕒 {horaAtual}</span>
+              <button onClick={() => setMiniAssistantAberto(!miniAssistantAberto)} style={{ padding: '6px 12px', backgroundColor: '#00f0ff', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>
+                🤖 Assistente 3D
+              </button>
             </div>
           </div>
 
-          <input
-            type="text"
-            value={termoBuscaGlobo}
-            onChange={handleBuscaGlobo}
-            placeholder="Buscar estação, usina, hospital, cidade..."
-            style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #38bdf8', backgroundColor: '#020617', color: '#fff', fontSize: `${tamanhoFonteBusca}px`, outline: 'none', boxSizing: 'border-box', marginBottom: '6px' }}
-          />
+          {/* 🔍 --- BARRA DE PESQUISA DE LOCAIS NO GLOBO 3D --- */}
+          <div style={{ position: 'absolute', top: '62px', left: '20px', zIndex: 120, width: '320px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(15, 23, 42, 0.88)', border: '1.5px solid #00f0ff', borderRadius: '10px', padding: '6px 10px', backdropFilter: 'blur(12px)' }}>
+              <span>🔍</span>
+              <input
+                type="text"
+                value={termoBuscaGlobo}
+                onChange={handleBuscaGlobo}
+                placeholder="Buscar base, usina, ponto no Globo 3D..."
+                style={{ flex: 1, background: 'none', border: 'none', color: '#fff', fontSize: `${tamanhoFonteBusca}px`, outline: 'none' }}
+              />
+              <button onClick={() => setTamanhoFonteBusca(s => Math.min(15, s + 1))} style={{ background: 'none', border: 'none', color: '#00f0ff', cursor: 'pointer', fontSize: '10px', fontWeight: 'bold' }}>A+</button>
+              <button onClick={() => setTamanhoFonteBusca(s => Math.max(9, s - 1))} style={{ background: 'none', border: 'none', color: '#00f0ff', cursor: 'pointer', fontSize: '10px', fontWeight: 'bold' }}>A-</button>
+            </div>
 
-          {resultadosBuscaGlobo.length > 0 && (
-            <div style={{ maxHeight: '110px', overflowY: 'auto', marginBottom: '6px', backgroundColor: '#020617', borderRadius: '8px', padding: '6px', border: '1px solid #1e293b' }}>
-              {resultadosBuscaGlobo.map(loc => (
-                <div
-                  key={loc.id}
-                  onClick={() => focarLocalNoGlobo(loc)}
-                  style={{ padding: '5px', borderBottom: '1px solid #1e293b', cursor: 'pointer', fontSize: `${tamanhoFonteBusca}px` }}
-                >
-                  <strong style={{ color: '#00f0ff', display: 'block' }}>{loc.nome}</strong>
-                  <span style={{ color: '#94a3b8', fontSize: '9px' }}>{loc.categoria}</span>
+            {resultadosBuscaGlobo.length > 0 && (
+              <div style={{ marginTop: '4px', backgroundColor: 'rgba(15, 23, 42, 0.95)', border: '1px solid #00f0ff', borderRadius: '10px', maxHeight: '180px', overflowY: 'auto' }}>
+                {resultadosBuscaGlobo.map(loc => (
+                  <div
+                    key={loc.id}
+                    onClick={() => focarLocalNoGlobo(loc)}
+                    style={{ padding: '8px 10px', borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#fff', fontSize: '10px', cursor: 'pointer' }}
+                  >
+                    <strong style={{ color: '#00f0ff', display: 'block' }}>{loc.nome}</strong>
+                    <span style={{ color: '#cbd5e1', fontSize: '9px' }}>{loc.categoria}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {localSelecionadoGlobo && (
+              <div style={{ marginTop: '6px', backgroundColor: 'rgba(2, 6, 23, 0.92)', border: '1px solid #00f0ff', borderRadius: '10px', padding: '10px', color: '#fff', fontSize: '10px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <strong style={{ color: '#00f0ff' }}>📍 {localSelecionadoGlobo.nome}</strong>
+                  <button onClick={() => setLocalSelecionadoGlobo(null)} style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', fontWeight: 'bold' }}>✕</button>
                 </div>
-              ))}
-            </div>
-          )}
+                <div style={{ color: '#cbd5e1', marginTop: '3px' }}>{localSelecionadoGlobo.categoria}</div>
+                <div style={{ color: '#fde047', fontSize: '9px', marginTop: '3px' }}>⚙️ {localSelecionadoGlobo.trabalho}</div>
+                <a href={localSelecionadoGlobo.urlExterna} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '6px', color: '#38bdf8', fontSize: '9px', textDecoration: 'underline' }}>
+                  Abrir Coordenadas Externas ↗
+                </a>
+              </div>
+            )}
+          </div>
 
-          {localSelecionadoGlobo && (
-            <div style={{ backgroundColor: 'rgba(2, 132, 199, 0.2)', border: '1px solid #38bdf8', borderRadius: '8px', padding: '8px', marginBottom: '8px', fontSize: `${tamanhoFonteBusca}px` }}>
-              <strong style={{ color: '#00f0ff', display: 'block' }}>📍 {localSelecionadoGlobo.nome}</strong>
-              <span style={{ display: 'block', fontSize: '9.5px', color: '#bae6fd' }}>{localSelecionadoGlobo.categoria}</span>
-              <span style={{ display: 'block', fontSize: '9px', color: '#fde047' }}>🔐 {localSelecionadoGlobo.ipCriptografado}</span>
-              <a href={localSelecionadoGlobo.urlExterna} target="_blank" rel="noreferrer" style={{ fontSize: '9.5px', color: '#38bdf8', textDecoration: 'underline' }}>Abrir Coordenadas no Maps ↗</a>
-            </div>
-          )}
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px' }}>
-            <button onClick={() => executarComandoRobotocTerra('passear')} style={{ padding: '6px', borderRadius: '7px', border: '1px solid #00f0ff', backgroundColor: 'rgba(2,132,199,0.25)', color: '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🚶 Passear
+          {/* 🎛️ --- CONTROLES DO ROBOTOC NA TERRA 3D --- */}
+          <div style={{ position: 'absolute', bottom: '20px', left: '20px', zIndex: 120, display: 'flex', gap: '6px', flexWrap: 'wrap', maxWidth: '480px' }}>
+            <button onClick={() => executarComandoRobotocTerra('passear')} style={{ padding: '7px 10px', backgroundColor: 'rgba(15, 23, 42, 0.88)', border: '1px solid #00f0ff', color: '#00f0ff', borderRadius: '8px', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}>
+              🚶 Passear na Terra
             </button>
-            <button onClick={() => executarComandoRobotocTerra('buscar')} style={{ padding: '6px', borderRadius: '7px', border: '1px solid #00f0ff', backgroundColor: 'rgba(2,132,199,0.25)', color: '#fff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🔭 Buscar Local
+            <button onClick={() => executarComandoRobotocTerra('buscar')} style={{ padding: '7px 10px', backgroundColor: 'rgba(15, 23, 42, 0.88)', border: '1px solid #00f0ff', color: '#00f0ff', borderRadius: '8px', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}>
+              🧭 Buscar Local
             </button>
-            <button onClick={() => executarComandoRobotocTerra('explorar_interior')} style={{ padding: '6px', borderRadius: '7px', border: '1px solid #f59e0b', backgroundColor: modoExploracaoTerra ? '#f59e0b' : 'rgba(245,158,11,0.2)', color: modoExploracaoTerra ? '#000' : '#fde68a', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-              🌋 {modoExploracaoTerra ? 'Sair Núcleo' : 'Núcleo Terra'}
+            <button onClick={() => executarComandoRobotocTerra('explorar_interior')} style={{ padding: '7px 10px', backgroundColor: modoExploracaoTerra ? '#00f0ff' : 'rgba(15, 23, 42, 0.88)', border: '1px solid #00f0ff', color: modoExploracaoTerra ? '#000' : '#00f0ff', borderRadius: '8px', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}>
+              ⚛️ {modoExploracaoTerra ? 'Sair do Núcleo' : 'Explorar Interior'}
+            </button>
+            <button onClick={() => dispararFalaRobotoc(frasesRobotoc[Math.floor(Math.random() * frasesRobotoc.length)])} style={{ padding: '7px 10px', backgroundColor: 'rgba(15, 23, 42, 0.88)', border: '1px solid #ec4899', color: '#f472b6', borderRadius: '8px', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}>
+              🗣️ Falar Robotoc
             </button>
           </div>
+
+          {/* 💬 --- LEGENDA DE VOZ DO ROBOTOC --- */}
+          {legendaRobotoc && (
+            <div style={{
+              position: 'absolute', bottom: '68px', left: '50%', transform: 'translateX(-50%)',
+              zIndex: 140, backgroundColor: 'rgba(2, 6, 23, 0.9)', border: '1.5px solid #00f0ff',
+              borderRadius: '14px', padding: '10px 18px', color: '#fff', maxWidth: '560px',
+              textAlign: 'center', boxShadow: '0 0 25px rgba(0, 240, 255, 0.35)'
+            }}>
+              <div style={{ fontSize: '9px', color: '#00f0ff', fontWeight: 'bold', marginBottom: '2px' }}>
+                {robotocFalando ? '🔊 ROBOTOC 3D FALANDO...' : '💬 ÚLTIMA TELEMETRIA DE VOZ'}
+              </div>
+              <div style={{ fontSize: '11.5px', lineHeight: '1.35' }}>{legendaRobotoc}</div>
+            </div>
+          )}
+
+          {/* 🌍 --- CANVAS PRINCIPAL 3D (TERRA + SISTEMA SOLAR + DISCO VOADOR + ETs + SATÉLITES) --- */}
+          <div ref={mountRef} style={{ flex: 1, width: '100%', height: '100%', cursor: 'grab' }} />
         </div>
 
-        {/* LEGENDA DE VOZ DO ROBOTOC */}
-        {legendaRobotoc && (
-          <div style={{
-            position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-            backgroundColor: 'rgba(2, 6, 23, 0.9)', border: '1.5px solid #00f0ff',
-            borderRadius: '14px', padding: '10px 18px', color: '#e0f2fe',
-            maxWidth: '480px', fontSize: '11px', zIndex: 100, textAlign: 'center',
-            boxShadow: '0 0 25px rgba(0, 240, 255, 0.3)'
-          }}>
-            <strong style={{ color: '#00f0ff' }}>{robotocFalando ? '🔊 ROBOTOC 3D FALANDO: ' : '💬 ROBOTOC 3D: '}</strong>
-            {legendaRobotoc}
+        {/* 💻 --- COLUNA DIREITA QUANDO DEV SPLIT ESTÁ ATIVO --- */}
+        {modoDevSplit && (
+          <div style={{ width: '50%', height: '100%' }}>
+            <PainelDevSplitScreen onClose={() => setModoDevSplit(false)} />
           </div>
         )}
       </div>
 
-      {/* PAINEL DEV SPLIT SCREEN */}
-      {modoDevSplit && (
-        <div style={{ flex: '0 0 46%', height: '100vh', zIndex: 110 }}>
-          <PainelDevSplitScreen onClose={() => setModoDevSplit(false)} />
+      {/* 📂 --- SIDEBAR DE MAPAS, REDES SOCIAIS & FERRAMENTAS --- */}
+      {sidebarAberta && (
+        <div style={{
+          position: 'fixed', top: '54px', left: 0, width: '295px', height: 'calc(100vh - 54px)',
+          backgroundColor: 'rgba(255, 255, 255, 0.96)', borderRight: '2px solid #00f0ff',
+          backdropFilter: 'blur(20px)', zIndex: 200, padding: '14px', overflowY: 'auto',
+          boxSizing: 'border-box', color: '#0f172a'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #bae6fd', paddingBottom: '8px', marginBottom: '10px' }}>
+            <strong style={{ fontSize: '11px', color: '#0284c7' }}>🗺️ 15 MAPAS DO EMANUEL.OS</strong>
+            <button onClick={() => setSidebarAberta(false)} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '14px' }}>
+            {[
+              { label: '🌍 Mapa Terrestre', href: '/mapa' },
+              { label: '🧡 Mapa Orkut', href: '/mapa-orkut' },
+              { label: '🪐 Mapa Espacial', href: '/espacial' },
+              { label: '🧬 Mapa Ressonância', href: '/mapa-ressonancia' },
+              { label: '🔬 Mapa Patologia', href: '/mapa-patologia' },
+              { label: '⚡ Mapa IA 3D', href: '/mapa-ia' },
+              { label: '🏛️ Mapa Antiguidades', href: '/mapa-antiguidades' },
+              { label: '⚛️ Mapa Quântico', href: '/mapa-quantico' },
+              { label: '🛸 Mapa Aeroespacial', href: '/mapaaeroespacial' },
+              { label: '🗳️ Eleições Brasil 2026 3D', href: '/MapaEleicoesBrasil20263D' },
+              { label: '📐 PG Matemático 3D', href: '/geometricMap3D' },
+              { label: '🌲 Mapa Agroflorestal', href: '/mapaagroflorestal' },
+              { label: '🏙️ Cidades Inteligentes 3D', href: '/cidadesinteligentesfuturistico' },
+              { label: '💛 Projeto Primos 2 Esmola', href: '/projetoprimos2esmolaconjunto' },
+              { label: '🛠️ Conserto Equipamentos 3D', href: '/consertodeequipamentos' }
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{
+                  display: 'block', padding: '7px 10px', backgroundColor: '#f0f9ff',
+                  border: '1px solid #bae6fd', borderRadius: '8px', color: '#0284c7',
+                  textDecoration: 'none', fontSize: '10.5px', fontWeight: 'bold'
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <strong style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>🔗 REDES & CANAIS OFICIAIS</strong>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '14px' }}>
+            {links3D.map((lk) => (
+              <a
+                key={lk.id}
+                href={lk.url}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px',
+                  backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px',
+                  color: '#0f172a', textDecoration: 'none', fontSize: '10px', fontWeight: '600'
+                }}
+              >
+                <span>{lk.icone}</span>
+                <span>{lk.titulo}</span>
+              </a>
+            ))}
+          </div>
+
+          <FormularioCapturaEmanuelOS />
+          <GoogleMeetAvatarManager addLog={addLogTerminal} />
+          <DispatcherMensagensNumeros addLog={addLogTerminal} />
+          <RobotocNeuralThoughtPanel addLog={addLogTerminal} />
+          <BitcoinAnalysisPanel />
+          <CloudflareWorkerDeployer addLog={addLogTerminal} />
+          <AgentPanelModule />
         </div>
       )}
 
-      {/* JANELA FLUTUANTE VITRINE 3D */}
+      {/* 📱 --- PAINEL ANDROID HUD LATERAL --- */}
+      <AndroidHUDPanel open={androidHudOpen} onClose={() => setAndroidHudOpen(false)}>
+        <RobotocGear
+          highlightGear={solicitarConexaoBluetooth}
+          onConnectGear={(tipo, conectado) => addLogTerminal(`[BLUETOOTH GEAR] ${tipo.toUpperCase()} ${conectado ? 'CONECTADO' : 'DESCONECTADO'}`)}
+        />
+        <MotionTracker />
+        <div style={{ backgroundColor: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '10px', padding: '10px', fontSize: '9.5px' }}>
+          <strong style={{ color: '#0284c7', display: 'block', marginBottom: '4px' }}>☁️ CONTAS EM NUVEM ATIVAS</strong>
+          <div>Google: {servicosNuvemEmail.google.conta}</div>
+          <div>Apple: {servicosNuvemEmail.apple.conta}</div>
+          <div>Microsoft: {servicosNuvemEmail.microsoft.conta}</div>
+          <div>Vault: {servicosNuvemEmail.custom.conta}</div>
+        </div>
+        <UnixTerminalCanvas />
+        <div style={{ backgroundColor: '#0f172a', color: '#38bdf8', borderRadius: '10px', padding: '8px', fontSize: '9px', fontFamily: 'monospace', maxHeight: '130px', overflowY: 'auto' }}>
+          {cmdLogs.map((l, idx) => <div key={idx}>{l}</div>)}
+        </div>
+      </AndroidHUDPanel>
+
+      {/* 🪟 --- JANELA VITRINE 3D --- */}
       {janelaRobotocDevAberta && (
         <WindowDevPanelRobotoc
           onClose={() => setJanelaRobotocDevAberta(false)}
@@ -4313,65 +4364,48 @@ export default function EmanuelOSCore() {
         />
       )}
 
-      {/* CREATOR STUDIO */}
+      {/* 📊 --- STUDIO IA MODAL --- */}
       {modalCreatorStudioAberto && (
         <EMCreatorStudio onClose={() => setModalCreatorStudioAberto(false)} />
       )}
 
-      {/* ANDROID HUD LATERAL */}
-      <AndroidHUDPanel open={androidHudOpen} onClose={() => { setAndroidHudOpen(false); setSolicitarConexaoBluetooth(false); }}>
-        <RobotocGear
-          highlightGear={solicitarConexaoBluetooth}
-          onConnectGear={(tipo, conectado) => addLogTerminal(`[ROBOTOC GEAR] ${tipo.toUpperCase()} ${conectado ? 'CONECTADO' : 'DESCONECTADO'}`)}
-        />
-        <MotionTracker />
-        <RobotocNeuralThoughtPanel addLog={addLogTerminal} />
-        <DispatcherMensagensNumeros addLog={addLogTerminal} />
-        <GoogleMeetAvatarManager addLog={addLogTerminal} />
-        <FormularioCapturaEmanuelOS />
-        <BitcoinAnalysisPanel />
-        <CloudflareWorkerDeployer addLog={addLogTerminal} />
-        <AgentPanelModule />
-        <UnixTerminalCanvas />
-      </AndroidHUDPanel>
-
-      {/* MINI ASSISTENTE ROBOTOC & VEGATOCNYX 3D */}
-      {miniAssistantAberto && (
-        <MiniRobotocAssistant3D onClose={() => setMiniAssistantAberto(false)} />
+      {/* 🌐 --- HOLOGRAMA 3D --- */}
+      {holoMapAberto && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 650, backgroundColor: 'rgba(2,6,23,0.94)' }}>
+          <button onClick={() => setHoloMapAberto(false)} style={{ position: 'fixed', top: '16px', right: '20px', zIndex: 660, padding: '8px 14px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+            ✕ Fechar Holograma 3D
+          </button>
+          <RobotocVegatocnyxHoloMap3D onClose={() => setHoloMapAberto(false)} />
+        </div>
       )}
 
-      {/* BLOCO DE NOTAS LATERAL 3D */}
-      <MiniRobotocSidebarNotes addLogTerminal={addLogTerminal} />
+      {/* 🕺 --- PALCO DE DANÇA --- */}
+      {dancaPalcoAberto && (
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 655, backgroundColor: 'rgba(2,6,23,0.94)' }}>
+          <button onClick={() => setDancaPalcoAberto(false)} style={{ position: 'fixed', top: '16px', right: '20px', zIndex: 665, padding: '8px 14px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>
+            ✕ Fechar Palco de Dança
+          </button>
+          <DancaRobotocVegatocnyx onClose={() => setDancaPalcoAberto(false)} />
+        </div>
+      )}
 
-      {/* JOGO 3D INTERPLANETÁRIO */}
+      {/* 🎮 --- JOGO 3D INTERPLANETÁRIO --- */}
       {jogoEspacial3DAberto && (
         <JogoEspacial3D onClose={() => setJogoEspacial3DAberto(false)} />
       )}
 
-      {/* YU-GI-OH! DUEL LINKS 3D (COM RESGATE SEGURO) */}
+      {/* 🃏 --- YU-GI-OH! DUEL LINKS 3D --- */}
       {yugiohGameAberto && (
         <YugiohDuelLinksModal onClose={() => setYugiohGameAberto(false)} />
       )}
 
-      {/* HOLOMAP 3D */}
-      {holoMapAberto && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 660, backgroundColor: '#020617' }}>
-          <button onClick={() => setHoloMapAberto(false)} style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 665, padding: '8px 14px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
-            ✕ Fechar HoloMap
-          </button>
-          <RobotocVegatocnyxHoloMap3D />
-        </div>
+      {/* 🤖 --- MINI ASSISTENTE ROBOTOC & VEGATOCNYX 3D --- */}
+      {miniAssistantAberto && (
+        <MiniRobotocAssistant3D onClose={() => setMiniAssistantAberto(false)} />
       )}
 
-      {/* PALCO DE DANÇA 3D */}
-      {dancaPalcoAberto && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 660, backgroundColor: '#020617' }}>
-          <button onClick={() => setDancaPalcoAberto(false)} style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 665, padding: '8px 14px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
-            ✕ Fechar Palco 3D
-          </button>
-          <DancaRobotocVegatocnyx />
-        </div>
-      )}
+      {/* 📝 --- BLOCO DE NOTAS LATERAL ROBOTOC 3D --- */}
+      <MiniRobotocSidebarNotes addLogTerminal={addLogTerminal} />
     </div>
   );
 }
