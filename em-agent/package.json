@@ -1,6 +1,7 @@
 {
   "name": "em-agent",
   "version": "1.0.0",
+  "type": "module",
   "description": "EM Agent - Agente de IA de código aberto para desktop",
   "main": "dist/index.js",
   "bin": {

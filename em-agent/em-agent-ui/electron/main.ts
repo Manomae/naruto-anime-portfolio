@@ -1,8 +1,7 @@
 import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'path';
+import fs from 'fs/promises';
 import { fileURLToPath } from 'url';
-
-// @ts-ignore
 import { runEMAgent } from '../../dist/engine.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -18,14 +17,14 @@ function createWindow() {
     title: 'EM Agent Desktop',
     backgroundColor: '#0f172a',
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
     },
   });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
-  
+
   mainWindow.loadURL(devUrl).catch(() => {
     setTimeout(() => {
       mainWindow?.loadURL(devUrl);
@@ -46,17 +45,90 @@ ipcMain.handle('select-workspace', async () => {
 
 ipcMain.handle('get-workspace', () => currentWorkspace);
 
-ipcMain.handle('run-task', async (_, { task, provider, model }) => {
+ipcMain.handle('list-files', async (_, dirPath?: string) => {
+  const targetDir = dirPath || currentWorkspace;
   try {
-    await runEMAgent({
+    const entries = await fs.readdir(targetDir, { withFileTypes: true });
+    return entries
+      .filter((entry) => entry.name !== 'node_modules' && entry.name !== '.git')
+      .map((entry) => ({
+        name: entry.name,
+        isDirectory: entry.isDirectory(),
+      }))
+      .sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name));
+  } catch (error: any) {
+    console.error('[IPC list-files] erro:', error);
+    return [];
+  }
+});
+
+ipcMain.handle('read-file', async (_, targetFilePath: string) => {
+  try {
+    const resolvedPath = path.resolve(targetFilePath);
+    const stat = await fs.stat(resolvedPath);
+
+    if (!stat.isFile()) {
+      throw new Error('O item selecionado não é um arquivo.');
+    }
+
+    const maxBytes = 1024 * 1024;
+    if (stat.size > maxBytes) {
+      return {
+        name: path.basename(resolvedPath),
+        path: resolvedPath,
+        content: `⚠️ Arquivo muito grande (${Math.round(stat.size / 1024)} KB) para pré-visualização rápida na interface (limite: 1024 KB).`,
+        truncated: true,
+      };
+    }
+
+    const content = await fs.readFile(resolvedPath, 'utf-8');
+    return {
+      name: path.basename(resolvedPath),
+      path: resolvedPath,
+      content,
+      truncated: false,
+    };
+  } catch (error: any) {
+    console.error('[IPC read-file] erro:', error);
+    throw new Error(error?.message || 'Não foi possível ler o arquivo.');
+  }
+});
+
+ipcMain.handle('write-file', async (_, { filePath, content }: { filePath: string; content: string }) => {
+  try {
+    if (!filePath || typeof content !== 'string') {
+      throw new Error('Caminho ou conteúdo do arquivo inválido.');
+    }
+
+    const resolvedPath = path.resolve(filePath);
+    await fs.writeFile(resolvedPath, content, 'utf-8');
+
+    return {
+      ok: true,
+      path: resolvedPath,
+    };
+  } catch (error: any) {
+    console.error('[IPC write-file] erro:', error);
+    throw new Error(error?.message || 'Não foi possível salvar o arquivo.');
+  }
+});
+
+ipcMain.handle('run-task', async (_, { task, provider, model }) => {
+  console.log('[IPC run-task] iniciando:', { task, provider, model, currentWorkspace });
+  try {
+    const result: unknown = await runEMAgent({
       task,
       workspaceDir: currentWorkspace,
       provider,
       modelName: model,
     });
-    return `Tarefa "${task}" executada com sucesso!`;
+    console.log('[IPC run-task] concluído');
+    return typeof result === 'string' && result.trim()
+      ? result
+      : `Tarefa "${task}" executada com sucesso!`;
   } catch (error: any) {
-    throw new Error(error.message);
+    console.error('[IPC run-task] erro:', error);
+    throw new Error(error?.message || 'Erro desconhecido ao executar tarefa.');
   }
 });
 
