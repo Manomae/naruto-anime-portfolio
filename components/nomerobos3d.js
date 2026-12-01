@@ -1,7 +1,8 @@
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
- * Módulo para gerenciar a renderização e aplicação dos nomes nas partes brancas do peito dos robôs 3D.
+- Módulo para gerenciar a renderização e aplicação dos nomes nas partes brancas do peito dos robôs 3D.
  */
 export class RoboChestNameManager {
     constructor() {
@@ -10,9 +11,9 @@ export class RoboChestNameManager {
     }
 
     /**
-     * Cria uma textura dinâmica com o nome do robô (Robotoc ou Vegatocnyx)
-     * @param {string} nameText - O nome do robô a ser renderizado
-     * @returns {THREE.CanvasTexture} Textura pronta para Three.js
+- Cria uma textura dinâmica com o nome do robô (Robotoc ou Vegatocnyx)
+- @param {string} nameText - O nome do robô a ser renderizado
+- @returns {THREE.CanvasTexture} Textura pronta para Three.js
      */
     createTexture(nameText) {
         const canvas = document.createElement('canvas');
@@ -58,9 +59,9 @@ export class RoboChestNameManager {
     }
 
     /**
-     * Aplica a textura no material correspondente ao peito do modelo 3D
-     * @param {THREE.Object3D} model - O modelo 3D carregado
-     * @param {string} robotName - Nome do robô ("Robotoc" ou "Vegatocnyx")
+- Aplica a textura no material correspondente ao peito do modelo 3D
+- @param {THREE.Object3D} model - O modelo 3D carregado
+- @param {string} robotName - Nome do robô ("Robotoc" ou "Vegatocnyx")
      */
     applyToModel(model, robotName) {
         const chestTexture = this.createTexture(robotName);
@@ -78,4 +79,110 @@ export class RoboChestNameManager {
             }
         });
     }
+}
+
+export function RoboChestNameWidget() {
+    const mountRef = useRef(null);
+    const [robotName, setRobotName] = useState('Robotoc');
+
+    useEffect(() => {
+        if (!mountRef.current) return;
+
+        const width = mountRef.current.clientWidth || 300;
+        const height = 110;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        camera.position.set(0, 0, 2.6);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        mountRef.current.appendChild(renderer.domElement);
+
+        const ambient = new THREE.AmbientLight(0xffffff, 2.2);
+        scene.add(ambient);
+
+        const manager = new RoboChestNameManager();
+        const chestMat = new THREE.MeshStandardMaterial({
+            name: 'chest_white',
+            color: 0xf8fafc,
+            roughness: 0.2,
+            metalness: 0.8,
+            side: THREE.DoubleSide
+        });
+
+        const group = new THREE.Group();
+        const plateMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.05), chestMat);
+        group.add(plateMesh);
+        manager.applyToModel(group, robotName);
+        scene.add(group);
+
+        let animId;
+        const animate = () => {
+            animId = requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        };
+        animate();
+
+        const container = mountRef.current;
+        return () => {
+            cancelAnimationFrame(animId);
+            if (container && renderer.domElement && container.contains(renderer.domElement)) {
+                container.removeChild(renderer.domElement);
+            }
+            renderer.dispose();
+        };
+    }, [robotName]);
+
+    return (
+        <div style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.72)',
+            border: '1px solid rgba(255, 255, 255, 0.9)',
+            borderRadius: '12px',
+            padding: '8px',
+            color: '#0f172a'
+        }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '6px' }}>
+                <span style={{ fontSize: '9px', color: '#0284c7', fontWeight: 'bold' }}>
+                    🤖 TEXTURA PEITO 3D:
+                </span>
+                <div style={{ display: 'flex', gap: '4px' }}>
+                    <button
+                        type="button"
+                        onClick={() => setRobotName('Robotoc')}
+                        style={{
+                            padding: '2px 7px',
+                            borderRadius: '6px',
+                            border: '1px solid #0284c7',
+                            backgroundColor: robotName === 'Robotoc' ? '#0284c7' : '#fff',
+                            color: robotName === 'Robotoc' ? '#fff' : '#0284c7',
+                            fontSize: '8.5px',
+                            fontWeight: 'bold',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Robotoc
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setRobotName('Vegatocnyx')}
+                        style={{
+                            padding: '2px 7px',
+                            borderRadius: '6px',
+                            border: '1px solid #ec4899',
+                            backgroundColor: robotName === 'Vegatocnyx' ? '#ec4899' : '#fff',
+                            color: robotName === 'Vegatocnyx' ? '#fff' : '#be185d',
+                            fontSize: '8.5px',
+                            fontWeight: 'bold',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Vegatocnyx
+                    </button>
+                </div>
+            </div>
+            <div ref={mountRef} style={{ width: '100%', height: '110px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#020617' }} />
+        </div>
+    );
 }
