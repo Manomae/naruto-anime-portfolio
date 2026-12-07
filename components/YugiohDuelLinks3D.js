@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { CATALOGO_CARTAS as CATALOGO_EXTERNO } from './imagensdecardsem';
+import VitrineCartas3D from './VitrineCartas3D';
 
 /**
  * Componente: Yu-Gi-Oh! Duel Links Futurista 3D — Emanuel ART Edition
- * - Começa com partida ativa, deck de 30 cartas (24 no deck + 6 na mão) e ações prontas
- * - Seleção de Avatares 3D (Emanuel ART, Yami Yugi 3D, Seto Kaiba 3D, Robotoc 3D, Vegatocnyx 3D)
- * - Perfil do Jogador com Nome Personalizado
- * - Embaralhar Deck, Comprar Carta, Escolher/Invocar Carta da Mão e Atacar na Arena 3D
- * - Modos: 1 x Máquina, 1 x 1 e Máquina Automático (IA vs IA)
- * - Habilidades Únicas por Partida (Destino das Cartas, Explosão do Dragão Branco, Arquitetura Emanuel.OS, Protocolo Níquel-Azul, Overdrive Cyber-Neon)
- * - Inspeção 3D Detalhada da Carta (Frente Holográfica + Verso Oficial Emanuel ART)
+ * - Integrado ao catálogo externo ./imagensdecardsem.js (Universo Emanuel ART + Yu-Gi-Oh!)
+ * - Integrado ao módulo VitrineCartas3D.js
+ * - Carrega carta.imagem com qualidade original (SRGBColorSpace + anisotropia máxima) e fallback em Canvas
  */
 
 const PERSONAGENS = {
@@ -148,18 +146,17 @@ const MUNDOS = {
   }
 };
 
-const CATALOGO_CARTAS = [
-  { nome: 'Dragão Branco Olhos Azuis', atk: 3000, def: 2500, nivel: 8, atributo: 'LUZ', tipo: 'Dragão', cor: '#38bdf8', aura: '#e0f2fe', efeito: 'Este dragão lendário é uma poderosa máquina de destruição.' },
-  { nome: 'Mago Negro Supremo', atk: 2500, def: 2100, nivel: 7, atributo: 'TREVAS', tipo: 'Mago', cor: '#a855f7', aura: '#f3e8ff', efeito: 'O mago definitivo em termos de ataque e defesa.' },
-  { nome: 'Pequena Maga Negra', atk: 2000, def: 1700, nivel: 6, atributo: 'TREVAS', tipo: 'Mago', cor: '#ec4899', aura: '#fbcfe8', efeito: 'Ganha +300 ATK para cada Mago no campo.' },
-  { nome: 'Exodia, o Proibido', atk: 2800, def: 2800, nivel: 8, atributo: 'TREVAS', tipo: 'Mago', cor: '#facc15', aura: '#fef08a', efeito: 'Poder ancestral selado que liberta energia infinita na arena.' },
-  { nome: 'Kuriboh Alado Neon', atk: 1400, def: 1200, nivel: 4, atributo: 'LUZ', tipo: 'Fada', cor: '#fde047', aura: '#38bdf8', efeito: 'Protege o duelista contra danos críticos.' },
-  { nome: 'Sky Striker Ace - Raye', atk: 2200, def: 1800, nivel: 4, atributo: 'TREVAS', tipo: 'Guerreiro', cor: '#00f0ff', aura: '#0284c7', efeito: 'Armadura cibernética de alta velocidade Emanuel ART.' },
-  { nome: 'Neos Elementar 3D', atk: 2500, def: 2000, nivel: 7, atributo: 'LUZ', tipo: 'Guerreiro', cor: '#f8fafc', aura: '#ef4444', efeito: 'Herói do espaço sideral com golpe solar.' },
-  { nome: 'Decode Talker Cyber', atk: 2300, def: 1900, nivel: 6, atributo: 'TREVAS', tipo: 'Ciberso', cor: '#00f0ff', aura: '#ec4899', efeito: 'Conecta circuitos link para amplificar o ataque.' },
-  { nome: 'Sevens Road Magician', atk: 2100, def: 1500, nivel: 7, atributo: 'TREVAS', tipo: 'Mago', cor: '#c084fc', aura: '#f43f5e', efeito: 'Invoca a estrada dos sete elementos.' },
-  { nome: 'Dragão Negro Olhos Vermelhos', atk: 2400, def: 2000, nivel: 7, atributo: 'TREVAS', tipo: 'Dragão', cor: '#ef4444', aura: '#fca5a5', efeito: 'Dragão feroz com chamas negras devastadoras.' }
+const CATALOGO_FALLBACK = [
+  { nome: 'Robotoc - Guardião Alfa', atk: 3200, def: 2800, nivel: 8, atributo: 'LUZ', tipo: 'Máquina', categoria: 'MONSTRO', cor: '#00f0ff', aura: '#e0f2fe', imagem: '/assets/cards/emanuel-art/robotoc-guardiao-alfa.jpg', efeito: 'Forjado no núcleo Emanuel.OS. Aumenta em +500 o ATK de todas as Máquinas em campo.' },
+  { nome: 'Vegatocnyx - Bio-Cósmico', atk: 3400, def: 2900, nivel: 8, atributo: 'TREVAS', tipo: 'Guerreiro', categoria: 'MONSTRO', cor: '#ec4899', aura: '#fbcfe8', imagem: '/assets/cards/emanuel-art/vegatocnyx-bio-cosmico.jpg', efeito: 'Soberano Cyber-Neon. Libera rajadas estelares que perfuram qualquer defesa.' },
+  { nome: 'Dragão Branco Olhos Azuis', atk: 3000, def: 2500, nivel: 8, atributo: 'LUZ', tipo: 'Dragão', categoria: 'MONSTRO', cor: '#38bdf8', aura: '#e0f2fe', imagem: '/assets/cards/yugioh/dragao-branco-olhos-azuis.jpg', efeito: 'Este dragão lendário é uma poderosa máquina de destruição.' },
+  { nome: 'Mago Negro', atk: 2500, def: 2100, nivel: 7, atributo: 'TREVAS', tipo: 'Mago', categoria: 'MONSTRO', cor: '#a855f7', aura: '#f3e8ff', imagem: '/assets/cards/yugioh/mago-negro-3d.jpg', efeito: 'O mago definitivo em termos de ataque e defesa.' }
 ];
+
+const CATALOGO_CARTAS =
+  Array.isArray(CATALOGO_EXTERNO) && CATALOGO_EXTERNO.length > 0
+    ? CATALOGO_EXTERNO
+    : CATALOGO_FALLBACK;
 
 function embaralharArray(lista) {
   if (!Array.isArray(lista)) return [];
@@ -183,7 +180,7 @@ function gerarDeck30Cartas() {
   return embaralharArray(deck);
 }
 
-function criarTexturaFrenteCarta(cartaInput) {
+function criarTexturaCanvasCarta(cartaInput) {
   const carta = cartaInput || CATALOGO_CARTAS[0];
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -258,7 +255,7 @@ function criarTexturaFrenteCarta(cartaInput) {
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 18px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(String(carta.tipo || 'MONSTRO').toUpperCase(), 0, 6);
+  ctx.fillText(String(carta.simbolo || carta.tipo || 'MONSTRO').toUpperCase(), 0, 6);
   ctx.restore();
 
   ctx.strokeStyle = '#ffffff';
@@ -274,7 +271,7 @@ function criarTexturaFrenteCarta(cartaInput) {
   ctx.fillStyle = '#fde047';
   ctx.font = 'bold 16px Arial';
   ctx.textAlign = 'left';
-  ctx.fillText(`[${carta.tipo || 'Efeito'} / Efeito 3D]`, 62, 548);
+  ctx.fillText(`[${carta.categoria || 'MONSTRO'} • ${carta.tipo || 'Efeito'}]`, 62, 548);
 
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '15px Arial';
@@ -309,8 +306,53 @@ function criarTexturaFrenteCarta(cartaInput) {
   ctx.fillText('EMANUEL ART • 3D EDITION', 46, 738);
 
   const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Carrega carta.imagem mantendo qualidade original (SRGBColorSpace + anisotropia máxima);
+ * em caso de erro (404/CORS), mantém a textura Canvas.
+ */
+function aplicarTexturaCartaComFallback(carta, materialAlvo, onCreatedTexture, rendererRef) {
+  const fallbackTex = criarTexturaCanvasCarta(carta);
+  if (materialAlvo.map && materialAlvo.map !== fallbackTex) {
+    materialAlvo.map.dispose();
+  }
+  materialAlvo.map = fallbackTex;
+  materialAlvo.needsUpdate = true;
+  onCreatedTexture?.(fallbackTex);
+
+  if (carta?.imagem && typeof window !== 'undefined') {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+      carta.imagem,
+      (loadedTex) => {
+        if (!materialAlvo) {
+          loadedTex.dispose();
+          return;
+        }
+        loadedTex.colorSpace = THREE.SRGBColorSpace;
+        loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
+        loadedTex.magFilter = THREE.LinearFilter;
+        loadedTex.generateMipmaps = true;
+        const maxAniso = rendererRef?.capabilities?.getMaxAnisotropy?.() || 8;
+        loadedTex.anisotropy = maxAniso;
+        loadedTex.needsUpdate = true;
+
+        materialAlvo.map = loadedTex;
+        materialAlvo.needsUpdate = true;
+        onCreatedTexture?.(loadedTex);
+        fallbackTex.dispose();
+      },
+      undefined,
+      () => {
+        // Mantém o fallbackTex sem interromper a renderização 3D
+      }
+    );
+  }
 }
 
 function criarTexturaVersoEmanuelART() {
@@ -379,6 +421,7 @@ function criarTexturaVersoEmanuelART() {
   ctx.fillText('OFFICIAL DUEL LINKS 3D', 256, 690);
 
   const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
@@ -518,6 +561,7 @@ function AvatarPreview3D({ personagemId }) {
     camera.lookAt(0, 0.55, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setSize(width, height);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -570,6 +614,8 @@ function CartaDetalhadaModal3D({ carta, onClose }) {
     camera.position.set(0, 0, 4.3);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -580,11 +626,15 @@ function CartaDetalhadaModal3D({ carta, onClose }) {
     scene.add(amb, pLight);
 
     const geo = new THREE.BoxGeometry(1.9, 2.8, 0.07);
-    const frenteTex = criarTexturaFrenteCarta(carta);
     const versoTex = criarTexturaVersoEmanuelART();
 
-    const frenteMat = new THREE.MeshStandardMaterial({ map: frenteTex, metalness: 0.45, roughness: 0.25 });
+    const frenteMat = new THREE.MeshStandardMaterial({ metalness: 0.45, roughness: 0.25 });
     const versoMat = new THREE.MeshStandardMaterial({ map: versoTex, metalness: 0.55, roughness: 0.25 });
+
+    let activeFrontTex = null;
+    aplicarTexturaCartaComFallback(carta, frenteMat, (tex) => {
+      activeFrontTex = tex;
+    }, renderer);
 
     const mesh = new THREE.Mesh(geo, [versoMat, versoMat, versoMat, versoMat, frenteMat, versoMat]);
     scene.add(mesh);
@@ -603,8 +653,11 @@ function CartaDetalhadaModal3D({ carta, onClose }) {
 
     return () => {
       cancelAnimationFrame(frameId);
-      frenteTex.dispose();
+      activeFrontTex?.dispose();
       versoTex.dispose();
+      frenteMat.dispose();
+      versoMat.dispose();
+      geo.dispose();
       renderer.dispose();
     };
   }, [carta]);
@@ -654,7 +707,7 @@ function CartaDetalhadaModal3D({ carta, onClose }) {
         <div style={{ marginTop: '8px', marginBottom: '12px' }}>
           <div style={{ fontWeight: 'bold', fontSize: '15px', color: '#fff' }}>{carta.nome}</div>
           <div style={{ fontSize: '11px', color: '#fde047', marginTop: '2px' }}>
-            {carta.atributo} • Nível {carta.nivel} • ATK {carta.atk} / DEF {carta.def}
+            {carta.categoria || 'MONSTRO'} • {carta.atributo} • Nível {carta.nivel} • ATK {carta.atk} / DEF {carta.def}
           </div>
           <p style={{ fontSize: '11px', color: '#cbd5e1', margin: '6px 0 0 0' }}>{carta.efeito}</p>
         </div>
@@ -810,6 +863,29 @@ export default function YugiohDuelLinks3D({ onClose }) {
     falarEmPortugues(PERSONAGENS[personagemP1].falaInvocar, personagemP1);
   };
 
+  const aplicarDeckDaVitrineNaPartida = (cartasSelecionadas) => {
+    if (!Array.isArray(cartasSelecionadas) || cartasSelecionadas.length === 0) return;
+    const embaralhado = embaralharArray(
+      cartasSelecionadas.map((c, idx) => ({
+        ...c,
+        uid: `vitrine-card-${idx}-${Math.random().toString(36).slice(2, 7)}`
+      }))
+    );
+    const maoNova = embaralhado.slice(0, Math.min(6, embaralhado.length));
+    const restante = embaralhado.slice(maoNova.length);
+
+    setMaoP1(maoNova);
+    setDeckP1(restante);
+    if (maoNova[0]) {
+      setCartaCampoP1(maoNova[0]);
+    }
+    summonAnimRef.current = 1.0;
+    flipAnimRef.current = 1.0;
+    setDueloStatus(`🃏 Deck da Vitrine carregado (${embaralhado.length} cartas • ${maoNova.length} na mão)`);
+    falarEmPortugues(`Deck da Vitrine 3D sincronizado com ${embaralhado.length} cartas!`, personagemP1);
+    setActiveTab('gate');
+  };
+
   const usarHabilidadeDaPartida = () => {
     if (habilidadeUsada) {
       setDueloStatus('⚠️ Habilidade desta partida já foi ativada!');
@@ -930,7 +1006,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
   };
 
   useEffect(() => {
-    if (modoJogo !== 'auto_maquina' || modalSelecaoAberto) return;
+    if (modoJogo !== 'auto_maquina' || modalSelecaoAberto || activeTab === 'deck') return;
     if (lpJogador <= 0 || lpOponente <= 0) return;
 
     const timer = setInterval(() => {
@@ -938,7 +1014,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
     }, 3400);
 
     return () => clearInterval(timer);
-  }, [modoJogo, modalSelecaoAberto, lpJogador, lpOponente, cartaCampoP1, cartaCampoP2]);
+  }, [modoJogo, modalSelecaoAberto, activeTab, lpJogador, lpOponente, cartaCampoP1, cartaCampoP2]);
 
   useEffect(() => {
     const container = mount3DRef.current;
@@ -964,6 +1040,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
       alpha: false,
       antialias: qualidade3D !== 'Economica'
     });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(mundo.corFundo, 1);
     renderer.setSize(width, height);
     renderer.setPixelRatio(
@@ -1011,22 +1088,28 @@ export default function YugiohDuelLinks3D({ onClose }) {
       emissiveIntensity: 0.28
     });
 
-    const frenteTex1 = criarTexturaFrenteCarta(cartaCampoP1 || CATALOGO_CARTAS[0]);
     const frenteMat1 = new THREE.MeshStandardMaterial({
-      map: frenteTex1,
       metalness: 0.55,
       roughness: 0.2
     });
+    let tex1Atual = null;
+    aplicarTexturaCartaComFallback(cartaCampoP1 || CATALOGO_CARTAS[0], frenteMat1, (t) => {
+      tex1Atual = t;
+    }, renderer);
+
     const cardMesh1 = new THREE.Mesh(cardGeo, [versoMat, versoMat, versoMat, versoMat, frenteMat1, versoMat]);
     cardMesh1.position.set(-1.35, 0.95, 0.5);
     cardMesh1.rotation.y = 0.25;
 
-    const frenteTex2 = criarTexturaFrenteCarta(cartaCampoP2 || CATALOGO_CARTAS[1]);
     const frenteMat2 = new THREE.MeshStandardMaterial({
-      map: frenteTex2,
       metalness: 0.55,
       roughness: 0.2
     });
+    let tex2Atual = null;
+    aplicarTexturaCartaComFallback(cartaCampoP2 || CATALOGO_CARTAS[1], frenteMat2, (t) => {
+      tex2Atual = t;
+    }, renderer);
+
     const cardMesh2 = new THREE.Mesh(cardGeo, [versoMat, versoMat, versoMat, versoMat, frenteMat2, versoMat]);
     cardMesh2.position.set(1.35, 0.95, -0.5);
     cardMesh2.rotation.y = -0.25;
@@ -1135,8 +1218,18 @@ export default function YugiohDuelLinks3D({ onClose }) {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       versoTex.dispose();
-      frenteTex1.dispose();
-      frenteTex2.dispose();
+      tex1Atual?.dispose();
+      tex2Atual?.dispose();
+      versoMat.dispose();
+      frenteMat1.dispose();
+      frenteMat2.dispose();
+      cardGeo.dispose();
+      auraGeo.dispose();
+      auraMat.dispose();
+      particleGeo.dispose();
+      particleMat.dispose();
+      zoneGeo.dispose();
+      zoneMat.dispose();
       renderer.dispose();
     };
   }, [personagemP1, personagemP2, mundoAtual, modoCamera, qualidade3D, cartaCampoP1, cartaCampoP2]);
@@ -1287,6 +1380,32 @@ export default function YugiohDuelLinks3D({ onClose }) {
         </div>
       )}
 
+      {/* Vitrine 3D Integrada ao Duel Links */}
+      {activeTab === 'deck' && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 170,
+            backgroundColor: '#050814',
+            overflowY: 'auto'
+          }}
+        >
+          <VitrineCartas3D
+            deckJogo={[...maoP1, ...deckP1]}
+            onAplicarDeckNaPartida={aplicarDeckDaVitrineNaPartida}
+            onInvocarCartaNaArena={(carta) => {
+              escolherEInvocarCarta({
+                ...carta,
+                uid: `vitrine-inv-${Date.now()}`
+              });
+              setActiveTab('gate');
+            }}
+            onClose={() => setActiveTab('gate')}
+          />
+        </div>
+      )}
+
       {/* Modal de Inspeção 3D Frente / Verso Emanuel ART */}
       <CartaDetalhadaModal3D
         carta={cartaInspecionada}
@@ -1366,7 +1485,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ background: 'rgba(0,0,0,0.45)', padding: '4px 9px', borderRadius: '10px', border: '1px solid #00f0ff', fontSize: '11px' }}>
-            🃏 Deck: <strong style={{ color: '#00f0ff' }}>{deckP1.length}</strong> ({totalCartasRestantes}/30)
+            🃏 Deck: <strong style={{ color: '#00f0ff' }}>{deckP1.length}</strong> ({totalCartasRestantes} cartas)
           </div>
           <div style={{ background: 'rgba(0,0,0,0.45)', padding: '4px 9px', borderRadius: '10px', border: '1px solid #eab308', fontSize: '11px', color: '#fde047' }}>
             🪙 <strong>{gold}</strong>
@@ -1784,7 +1903,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
           { id: 'duelos', icon: '🔄', label: 'Novo Deck 30' },
           { id: 'missoes', icon: '🏆', label: 'Missões' },
           { id: 'loja', icon: '🛒', label: 'Loja' },
-          { id: 'deck', icon: '🃏', label: 'Ver Carta 3D' }
+          { id: 'deck', icon: '🃏', label: 'Vitrine 3D' }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -1792,7 +1911,6 @@ export default function YugiohDuelLinks3D({ onClose }) {
               setActiveTab(tab.id);
               if (tab.id === 'gate') setModalSelecaoAberto(true);
               if (tab.id === 'duelos') iniciarNovaPartida30();
-              if (tab.id === 'deck') setCartaInspecionada(cartaCampoP1);
               if (tab.id === 'loja' && gems >= 10) {
                 setGems((g) => g - 10);
                 setGold((gd) => gd + 100);
