@@ -19,6 +19,7 @@ const PERSONAGENS = {
     corSecundaria: 0xe2e8f0,
     corDetalhe: 0x0284c7,
     corHex: '#00f0ff',
+    desbloqueadoPadrao: true,
     habilidade: {
       nome: 'Arquitetura Emanuel.OS',
       desc: 'Aumenta o ATK do monstro em campo em +800 e compra 1 carta.',
@@ -37,6 +38,7 @@ const PERSONAGENS = {
     corSecundaria: 0xfacc15,
     corDetalhe: 0x00f0ff,
     corHex: '#facc15',
+    desbloqueadoPadrao: true,
     habilidade: {
       nome: 'Destino das Cartas',
       desc: 'Invoca o Mago Negro Supremo (2800 ATK) e restaura +600 LP.',
@@ -47,6 +49,26 @@ const PERSONAGENS = {
     falaAtaque: 'Avante, meu monstro! Destrua os pontos de vida do oponente!',
     falaVitoria: 'O coração das cartas nos guiou até a vitória!'
   },
+  yugi_alt: {
+    id: 'yugi_alt',
+    nome: 'Yami Yugi 3D (Alt. Faraó)',
+    titulo: 'Estilo Alternativo • Relíquias do Milênio',
+    corPrincipal: 0xf59e0b,
+    corSecundaria: 0x3b0764,
+    corDetalhe: 0xfef08a,
+    corHex: '#fbbf24',
+    desbloqueadoPadrao: false,
+    requisitoTexto: 'Desbloqueado na Missão #4',
+    habilidade: {
+      nome: 'Chamado do Faraó',
+      desc: 'Eleva o ATK do monstro em campo em +900 e restaura +500 LP.',
+      tipo: 'yugi_miracle'
+    },
+    falaEntrada: 'O poder ancestral desperta! Estilo Alternativo do Faraó em campo!',
+    falaInvocar: 'Que a luz dourada do Milênio ilumine esta invocação!',
+    falaAtaque: 'Golpe divino do Faraó! Sem chance de defesa!',
+    falaVitoria: 'A sabedoria milenar prevaleceu neste duelo!'
+  },
   kaiba: {
     id: 'kaiba',
     nome: 'Seto Kaiba 3D',
@@ -55,6 +77,7 @@ const PERSONAGENS = {
     corSecundaria: 0x38bdf8,
     corDetalhe: 0x1d4ed8,
     corHex: '#38bdf8',
+    desbloqueadoPadrao: true,
     habilidade: {
       nome: 'Explosão do Dragão Branco',
       desc: 'Invoca o Dragão Branco de Olhos Azuis (3000 ATK) e causa 600 de dano direto.',
@@ -65,6 +88,26 @@ const PERSONAGENS = {
     falaAtaque: 'Esmague-os sem piedade! Rajada Branca de Destruição!',
     falaVitoria: 'Hmph. Como esperado da superioridade da KaibaCorp.'
   },
+  kaiba_alt: {
+    id: 'kaiba_alt',
+    nome: 'Seto Kaiba 3D (Alt. Dourado)',
+    titulo: 'Estilo Alternativo • KaibaCorp Executive',
+    corPrincipal: 0xeab308,
+    corSecundaria: 0x0f172a,
+    corDetalhe: 0x38bdf8,
+    corHex: '#eab308',
+    desbloqueadoPadrao: false,
+    requisitoTexto: 'Desbloqueado na Missão #5',
+    habilidade: {
+      nome: 'Supremacia Dourada',
+      desc: 'Invoca o Dragão Branco de Olhos Azuis (3000 ATK) e causa 600 de dano direto.',
+      tipo: 'kaiba_dragon'
+    },
+    falaEntrada: 'O ouro e a tecnologia da KaibaCorp dominam a arena!',
+    falaInvocar: 'Poder executivo máximo ativado! Entre em campo!',
+    falaAtaque: 'Rajada Dourada de Destruição! Nada resistirá!',
+    falaVitoria: 'A vitória absoluta pertence à KaibaCorp!'
+  },
   robotoc: {
     id: 'robotoc',
     nome: 'Robotoc 3D',
@@ -73,6 +116,7 @@ const PERSONAGENS = {
     corSecundaria: 0xf8fafc,
     corDetalhe: 0x00f0ff,
     corHex: '#38bdf8',
+    desbloqueadoPadrao: true,
     habilidade: {
       nome: 'Protocolo Níquel-Azul',
       desc: 'Blindagem tática: restaura +1000 LP e fortalece o campo em +500 ATK.',
@@ -91,6 +135,7 @@ const PERSONAGENS = {
     corSecundaria: 0xf8fafc,
     corDetalhe: 0x00f0ff,
     corHex: '#ec4899',
+    desbloqueadoPadrao: true,
     habilidade: {
       nome: 'Overdrive Cyber-Neon',
       desc: 'Causa 800 de dano sônico ao oponente e compra 1 carta extra.',
@@ -158,6 +203,35 @@ const CATALOGO_CARTAS =
     ? CATALOGO_EXTERNO
     : CATALOGO_FALLBACK;
 
+const PACOTES_EXCLUSIVOS = [
+  {
+    id: 'sonhos_emanuel_art',
+    nome: 'Pacote dos Sonhos Emanuel ART',
+    tag: 'SONHOS EMANUEL ART',
+    custoGems: 40,
+    custoGold: 250,
+    cor: '#00f0ff',
+    descricao: 'Arte autoral Emanuel ART com cartas de alta energia 3D para o seu deck.',
+    cartas: [
+      { nome: 'Robotoc - Guardião Alfa', atk: 3200, def: 2800, nivel: 8, atributo: 'LUZ', tipo: 'Máquina', categoria: 'MONSTRO', cor: '#00f0ff', aura: '#e0f2fe', imagem: '/assets/cards/emanuel-art/robotoc-guardiao-alfa.jpg', efeito: 'Pacote dos Sonhos Emanuel ART: Núcleo de precisão níquel e azul em campo.' },
+      { nome: 'Vegatocnyx - Bio-Cósmico', atk: 3400, def: 2900, nivel: 8, atributo: 'TREVAS', tipo: 'Guerreiro', categoria: 'MONSTRO', cor: '#ec4899', aura: '#fbcfe8', imagem: '/assets/cards/emanuel-art/vegatocnyx-bio-cosmico.jpg', efeito: 'Pacote dos Sonhos Emanuel ART: Pulso cyber-neon de alta potência.' }
+    ]
+  },
+  {
+    id: 'sonhos_yugioh_limitado',
+    nome: 'Pacote dos Sonhos Emanuel ART — Versão Yu-Gi-Oh! Limitado',
+    tag: 'YU-GI-OH! LIMITADO',
+    custoGems: 60,
+    custoGold: 400,
+    cor: '#facc15',
+    descricao: 'Edição limitada unindo o estilo Emanuel ART aos ícones clássicos de Yu-Gi-Oh!.',
+    cartas: [
+      { nome: 'Dragão Branco Olhos Azuis [Limitado]', atk: 3300, def: 2600, nivel: 8, atributo: 'LUZ', tipo: 'Dragão', categoria: 'MONSTRO', cor: '#38bdf8', aura: '#e0f2fe', imagem: '/assets/cards/yugioh/dragao-branco-olhos-azuis.jpg', efeito: 'Versão Yu-Gi-Oh! Limitado: Rajada de luz lendária com assinatura Emanuel ART.' },
+      { nome: 'Mago Negro [Limitado]', atk: 2850, def: 2200, nivel: 7, atributo: 'TREVAS', tipo: 'Mago', categoria: 'MONSTRO', cor: '#a855f7', aura: '#f3e8ff', imagem: '/assets/cards/yugioh/mago-negro-3d.jpg', efeito: 'Versão Yu-Gi-Oh! Limitado: Magia arcana amplificada no campo 3D.' }
+    ]
+  }
+];
+
 function embaralharArray(lista) {
   if (!Array.isArray(lista)) return [];
   const copia = [...lista];
@@ -168,10 +242,11 @@ function embaralharArray(lista) {
   return copia;
 }
 
-function gerarDeck30Cartas() {
+function gerarDeck30Cartas(cartasBase = CATALOGO_CARTAS) {
+  const fonte = Array.isArray(cartasBase) && cartasBase.length > 0 ? cartasBase : CATALOGO_CARTAS;
   const deck = [];
   for (let i = 0; i < 30; i++) {
-    const base = CATALOGO_CARTAS[i % CATALOGO_CARTAS.length];
+    const base = fonte[i % fonte.length];
     deck.push({
       ...base,
       uid: `card-${i}-${Math.random().toString(36).slice(2, 7)}`
@@ -433,12 +508,12 @@ function criarAvatar3DPersonagem(personagemId, escala = 1) {
 
   const matCorpo = new THREE.MeshStandardMaterial({
     color: p.corPrincipal,
-    metalness: 0.6,
+    metalness: 0.65,
     roughness: 0.22
   });
   const matArmadura = new THREE.MeshStandardMaterial({
     color: p.corSecundaria,
-    metalness: 0.72,
+    metalness: 0.75,
     roughness: 0.18
   });
   const matNeon = new THREE.MeshStandardMaterial({
@@ -479,32 +554,35 @@ function criarAvatar3DPersonagem(personagemId, escala = 1) {
   visor.position.set(0, 0.02, 0.28);
   headGroup.add(visor);
 
-  if (personagemId === 'yugi') {
-    const spike1 = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  if (personagemId === 'yugi' || personagemId === 'yugi_alt') {
+    const spikeColor = personagemId === 'yugi_alt' ? 0xfacc15 : 0x0f172a;
+    const spike1 = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 8), new THREE.MeshStandardMaterial({ color: spikeColor, metalness: 0.5, roughness: 0.25 }));
     spike1.position.set(-0.24, 0.44, 0);
     spike1.rotation.z = 0.38;
-    const spike2 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.72, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    const spike2 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.72, 8), new THREE.MeshStandardMaterial({ color: spikeColor, metalness: 0.5, roughness: 0.25 }));
     spike2.position.set(0, 0.54, 0);
-    const spike3 = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    const spike3 = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 8), new THREE.MeshStandardMaterial({ color: spikeColor, metalness: 0.5, roughness: 0.25 }));
     spike3.position.set(0.24, 0.44, 0);
     spike3.rotation.z = -0.38;
     const puzzle = new THREE.Mesh(
-      new THREE.ConeGeometry(0.14, 0.2, 4),
+      new THREE.ConeGeometry(0.15, 0.22, 4),
       new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.92, roughness: 0.12 })
     );
     puzzle.rotation.x = Math.PI;
     puzzle.position.set(0, -0.78, 0.34);
     headGroup.add(spike1, spike2, spike3, puzzle);
-  } else if (personagemId === 'kaiba') {
-    const hairL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 8), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+  } else if (personagemId === 'kaiba' || personagemId === 'kaiba_alt') {
+    const hairColor = personagemId === 'kaiba_alt' ? 0xfacc15 : 0x5c3a21;
+    const coatColor = personagemId === 'kaiba_alt' ? 0x0f172a : 0xf8fafc;
+    const hairL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 8), new THREE.MeshStandardMaterial({ color: hairColor, metalness: 0.4, roughness: 0.3 }));
     hairL.position.set(-0.27, 0.34, 0);
     hairL.rotation.z = 0.52;
-    const hairR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 8), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+    const hairR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 8), new THREE.MeshStandardMaterial({ color: hairColor, metalness: 0.4, roughness: 0.3 }));
     hairR.position.set(0.27, 0.34, 0);
     hairR.rotation.z = -0.52;
     const coat = new THREE.Mesh(
       new THREE.BoxGeometry(0.96, 0.78, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+      new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.35 })
     );
     coat.position.set(0, -0.72, -0.24);
     coat.rotation.x = 0.25;
@@ -763,6 +841,20 @@ export default function YugiohDuelLinks3D({ onClose }) {
   const [personagemP2, setPersonagemP2] = useState('kaiba');
   const [mundoAtual, setMundoAtual] = useState('dm');
 
+  const [personagensDesbloqueados, setPersonagensDesbloqueados] = useState(() => {
+    const iniciais = {};
+    Object.values(PERSONAGENS).forEach((p) => {
+      iniciais[p.id] = Boolean(p.desbloqueadoPadrao);
+    });
+    return iniciais;
+  });
+  const [deckInicialDesbloqueado, setDeckInicialDesbloqueado] = useState(false);
+  const [pacotesDesbloqueados, setPacotesDesbloqueados] = useState({
+    sonhos_emanuel_art: true,
+    sonhos_yugioh_limitado: false
+  });
+  const [poolCartasJogador, setPoolCartasJogador] = useState(() => [...CATALOGO_CARTAS]);
+
   const [modoJogo, setModoJogo] = useState('1v_maquina');
   const [turnoAtual, setTurnoAtual] = useState('P1');
   const [lpJogador, setLpJogador] = useState(4000);
@@ -777,10 +869,91 @@ export default function YugiohDuelLinks3D({ onClose }) {
   const [cartaCampoP2, setCartaCampoP2] = useState(() => CATALOGO_CARTAS[1]);
   const [cartaInspecionada, setCartaInspecionada] = useState(null);
 
+  // Movimentação livre da carta 3D durante o duelo (arraste na arena + controle manual X, Y, Z)
+  const [posicaoCarta3D, setPosicaoCarta3D] = useState({ x: -1.35, y: 0.95, z: 0.5 });
+  const [painelMovimentoAberto, setPainelMovimentoAberto] = useState(true);
+  const posicaoCarta3DRef = useRef({ x: -1.35, y: 0.95, z: 0.5 });
+  const arrastandoCartaRef = useRef(false);
+  const ponteiroAnteriorRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    posicaoCarta3DRef.current = posicaoCarta3D;
+  }, [posicaoCarta3D]);
+
+  const atualizarPosicaoCarta3D = (novoX, novoY, novoZ) => {
+    const xClamp = Math.max(-4.5, Math.min(4.5, Number(novoX) || 0));
+    const yClamp = Math.max(-0.2, Math.min(3.4, Number(novoY) || 0));
+    const zClamp = Math.max(-3.5, Math.min(4.5, Number(novoZ) || 0));
+    const next = {
+      x: Number(xClamp.toFixed(2)),
+      y: Number(yClamp.toFixed(2)),
+      z: Number(zClamp.toFixed(2))
+    };
+    posicaoCarta3DRef.current = next;
+    setPosicaoCarta3D(next);
+  };
+
   const [missoes, setMissoes] = useState([
-    { id: 1, titulo: 'Realize 2 ataques na Arena 3D', progresso: 0, meta: 2, recompensaGems: 50, recompensaGold: 200, concluida: false, resgatada: false },
-    { id: 2, titulo: 'Alterne entre 2 Mundos de Yu-Gi-Oh!', progresso: 0, meta: 2, recompensaGems: 75, recompensaGold: 300, concluida: false, resgatada: false },
-    { id: 3, titulo: 'Vença um duelo na Arena', progresso: 0, meta: 1, recompensaGems: 120, recompensaGold: 500, concluida: false, resgatada: false }
+    {
+      id: 1,
+      titulo: 'Realize 2 ataques na Arena 3D',
+      progresso: 0,
+      meta: 2,
+      recompensaGems: 50,
+      recompensaGold: 200,
+      desbloqueioTexto: '+50 💎 e +200 🪙',
+      tipoDesbloqueio: 'recursos',
+      concluida: false,
+      resgatada: false
+    },
+    {
+      id: 2,
+      titulo: 'Alterne entre 2 Mundos de Yu-Gi-Oh!',
+      progresso: 0,
+      meta: 2,
+      recompensaGems: 75,
+      recompensaGold: 300,
+      desbloqueioTexto: 'Deck Inicial Emanuel ART + 75 💎 + 300 🪙',
+      tipoDesbloqueio: 'deck_inicial',
+      concluida: false,
+      resgatada: false
+    },
+    {
+      id: 3,
+      titulo: 'Vença um duelo na Arena',
+      progresso: 0,
+      meta: 1,
+      recompensaGems: 120,
+      recompensaGold: 500,
+      desbloqueioTexto: 'Pacote Yu-Gi-Oh! Limitado + 120 💎 + 500 🪙',
+      tipoDesbloqueio: 'pacote_limitado',
+      concluida: false,
+      resgatada: false
+    },
+    {
+      id: 4,
+      titulo: 'Ative a habilidade do duelista 1 vez',
+      progresso: 0,
+      meta: 1,
+      recompensaGems: 80,
+      recompensaGold: 350,
+      desbloqueioTexto: 'Personagem Jogável: Yami Yugi 3D (Alt. Faraó)',
+      tipoDesbloqueio: 'personagem_yugi_alt',
+      concluida: false,
+      resgatada: false
+    },
+    {
+      id: 5,
+      titulo: 'Compre ou embaralhe cartas 2 vezes',
+      progresso: 0,
+      meta: 2,
+      recompensaGems: 80,
+      recompensaGold: 350,
+      desbloqueioTexto: 'Personagem Jogável: Seto Kaiba 3D (Alt. Dourado)',
+      tipoDesbloqueio: 'personagem_kaiba_alt',
+      concluida: false,
+      resgatada: false
+    }
   ]);
   const mundosVisitadosRef = useRef(new Set(['dm']));
 
@@ -811,24 +984,35 @@ export default function YugiohDuelLinks3D({ onClose }) {
   };
 
   const iniciarNovaPartida30 = () => {
-    const novoDeck = gerarDeck30Cartas();
+    const novoDeck = gerarDeck30Cartas(poolCartasJogador);
     const maoInicial = novoDeck.slice(0, 6);
     const restante = novoDeck.slice(6);
 
     setMaoP1(maoInicial);
     setDeckP1(restante);
     setCartaCampoP1(maoInicial[0] || CATALOGO_CARTAS[0]);
-    setCartaCampoP2(CATALOGO_CARTAS[personagemP2 === 'kaiba' ? 0 : 1]);
+    setCartaCampoP2(CATALOGO_CARTAS[personagemP2.startsWith('kaiba') ? 0 : 1]);
     setLpJogador(4000);
     setLpOponente(4000);
     setTurnoAtual('P1');
     setHabilidadeUsada(false);
     setModalSelecaoAberto(false);
+    atualizarPosicaoCarta3D(-1.35, 0.95, 0.5);
     summonAnimRef.current = 1.0;
     flipAnimRef.current = 1.0;
 
     setDueloStatus('⚡ Nova Partida Iniciada! Deck: 30 Cartas (6 na mão)');
     falarEmPortugues(PERSONAGENS[personagemP1].falaEntrada, personagemP1);
+  };
+
+  const incrementarMissao = (idMissao, qtd = 1) => {
+    setMissoes((prev) =>
+      prev.map((m) => {
+        if (m.id !== idMissao || m.resgatada) return m;
+        const novoProg = Math.min(m.meta, m.progresso + qtd);
+        return { ...m, progresso: novoProg, concluida: novoProg >= m.meta };
+      })
+    );
   };
 
   const embaralharCartas = () => {
@@ -837,6 +1021,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
     setDeckP1(deckEmbaralhado);
     setMaoP1(maoEmbaralhada);
     flipAnimRef.current = 1.0;
+    incrementarMissao(5, 1);
     setDueloStatus(`🔀 Deck (${deckEmbaralhado.length} cartas) e Mão (${maoEmbaralhada.length} cartas) embaralhados!`);
     falarEmPortugues('Cartas embaralhadas com sucesso na arena!', personagemP1);
   };
@@ -850,6 +1035,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
     setDeckP1(resto);
     setMaoP1((prev) => [...prev, novaCarta]);
     flipAnimRef.current = 0.6;
+    incrementarMissao(5, 1);
     setDueloStatus(`🎴 ${nomeJogador} comprou "${novaCarta.nome}"! (${resto.length} no deck)`);
   };
 
@@ -857,6 +1043,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
     if (!carta) return;
     setCartaCampoP1(carta);
     setMaoP1((prev) => prev.filter((c) => c.uid !== carta.uid));
+    atualizarPosicaoCarta3D(-1.35, 1.15, 0.8);
     summonAnimRef.current = 1.0;
     flipAnimRef.current = 0.8;
     setDueloStatus(`🌟 ${nomeJogador} invocou "${carta.nome}" (ATK ${carta.atk}) na Arena 3D!`);
@@ -893,6 +1080,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
     }
     const hab = PERSONAGENS[personagemP1].habilidade;
     setHabilidadeUsada(true);
+    incrementarMissao(4, 1);
     summonAnimRef.current = 1.0;
     flipAnimRef.current = 0.8;
 
@@ -900,8 +1088,10 @@ export default function YugiohDuelLinks3D({ onClose }) {
       setCartaCampoP1((prev) => ({ ...(prev || CATALOGO_CARTAS[0]), atk: (prev?.atk || 2500) + 800 }));
       comprarCartaDoDeck();
     } else if (hab.tipo === 'yugi_miracle') {
-      setCartaCampoP1({ ...CATALOGO_CARTAS[1], atk: 2800, uid: 'yugi-skill' });
-      setLpJogador((lp) => lp + 600);
+      const bonusAtk = personagemP1 === 'yugi_alt' ? 2900 : 2800;
+      const bonusLp = personagemP1 === 'yugi_alt' ? 500 : 600;
+      setCartaCampoP1({ ...CATALOGO_CARTAS[1], atk: bonusAtk, uid: 'yugi-skill' });
+      setLpJogador((lp) => lp + bonusLp);
     } else if (hab.tipo === 'kaiba_dragon') {
       setCartaCampoP1({ ...CATALOGO_CARTAS[0], atk: 3000, uid: 'kaiba-skill' });
       setLpOponente((lp) => Math.max(0, lp - 600));
@@ -917,16 +1107,6 @@ export default function YugiohDuelLinks3D({ onClose }) {
     falarEmPortugues(`Ativando habilidade ${hab.nome}!`, personagemP1);
   };
 
-  const incrementarMissao = (idMissao, qtd = 1) => {
-    setMissoes((prev) =>
-      prev.map((m) => {
-        if (m.id !== idMissao || m.resgatada) return m;
-        const novoProg = Math.min(m.meta, m.progresso + qtd);
-        return { ...m, progresso: novoProg, concluida: novoProg >= m.meta };
-      })
-    );
-  };
-
   const resgatarRecompensaMissao = (idMissao) => {
     setMissoes((prev) =>
       prev.map((m) => {
@@ -934,12 +1114,62 @@ export default function YugiohDuelLinks3D({ onClose }) {
           setGems((g) => g + m.recompensaGems);
           setGold((gd) => gd + m.recompensaGold);
           setStage((s) => s + 1);
-          falarEmPortugues(`Recompensa resgatada! +${m.recompensaGems} Gemas e +${m.recompensaGold} Ouro!`, personagemP1);
+
+          if (m.tipoDesbloqueio === 'deck_inicial') {
+            setDeckInicialDesbloqueado(true);
+            const deckInicial = gerarDeck30Cartas(poolCartasJogador);
+            setMaoP1(deckInicial.slice(0, 6));
+            setDeckP1(deckInicial.slice(6));
+          } else if (m.tipoDesbloqueio === 'pacote_limitado') {
+            setPacotesDesbloqueados((p) => ({ ...p, sonhos_yugioh_limitado: true }));
+          } else if (m.tipoDesbloqueio === 'personagem_yugi_alt') {
+            setPersonagensDesbloqueados((p) => ({ ...p, yugi_alt: true }));
+            setPersonagemP1('yugi_alt');
+          } else if (m.tipoDesbloqueio === 'personagem_kaiba_alt') {
+            setPersonagensDesbloqueados((p) => ({ ...p, kaiba_alt: true }));
+            setPersonagemP1('kaiba_alt');
+          }
+
+          falarEmPortugues(
+            `Recompensa resgatada! ${m.desbloqueioTexto}!`,
+            personagemP1
+          );
+          setDueloStatus(`🎁 Missão #${m.id} resgatada: ${m.desbloqueioTexto}`);
           return { ...m, resgatada: true };
         }
         return m;
       })
     );
+  };
+
+  const comprarPacoteExclusivo = (pacote) => {
+    if (!pacotesDesbloqueados[pacote.id]) {
+      setDueloStatus(`🔒 Conclua a missão correspondente para desbloquear o ${pacote.nome}!`);
+      return;
+    }
+    if (gems < pacote.custoGems || gold < pacote.custoGold) {
+      setDueloStatus(`⚠️ Recursos insuficientes para ${pacote.nome} (${pacote.custoGems} 💎 e ${pacote.custoGold} 🪙).`);
+      return;
+    }
+
+    setGems((g) => g - pacote.custoGems);
+    setGold((gd) => gd - pacote.custoGold);
+
+    const cartasSorteadas = pacote.cartas.map((c, idx) => ({
+      ...c,
+      uid: `pack-${pacote.id}-${Date.now()}-${idx}`
+    }));
+
+    setPoolCartasJogador((prev) => [...cartasSorteadas, ...prev]);
+    setMaoP1((prev) => [...cartasSorteadas, ...prev].slice(0, 8));
+    setDeckP1((prev) => [...cartasSorteadas, ...prev]);
+    if (cartasSorteadas[0]) {
+      setCartaCampoP1(cartasSorteadas[0]);
+    }
+    summonAnimRef.current = 1.0;
+    flipAnimRef.current = 1.0;
+    setDueloStatus(`✨ ${pacote.nome} aberto! "${cartasSorteadas[0]?.nome}" adicionado ao deck e à mão!`);
+    falarEmPortugues(`Abri o ${pacote.nome}! Poder máximo em campo!`, personagemP1);
   };
 
   const selecionarMundo = (novoMundo) => {
@@ -1098,7 +1328,11 @@ export default function YugiohDuelLinks3D({ onClose }) {
     }, renderer);
 
     const cardMesh1 = new THREE.Mesh(cardGeo, [versoMat, versoMat, versoMat, versoMat, frenteMat1, versoMat]);
-    cardMesh1.position.set(-1.35, 0.95, 0.5);
+    cardMesh1.position.set(
+      posicaoCarta3DRef.current.x,
+      posicaoCarta3DRef.current.y,
+      posicaoCarta3DRef.current.z
+    );
     cardMesh1.rotation.y = 0.25;
 
     const frenteMat2 = new THREE.MeshStandardMaterial({
@@ -1172,9 +1406,11 @@ export default function YugiohDuelLinks3D({ onClose }) {
       const atkPulse = Math.sin(attackAnimRef.current * Math.PI);
       const summonLift = Math.sin(summonAnimRef.current * Math.PI) * 0.85;
       const giroExtra = flipAnimRef.current * Math.PI * 2;
+      const basePos = posicaoCarta3DRef.current;
 
-      cardMesh1.position.y = 0.95 + Math.sin(t * 2.5) * 0.14 + atkPulse * 0.5 + summonLift;
-      cardMesh1.position.z = 0.5 + atkPulse * 1.35;
+      cardMesh1.position.x = basePos.x;
+      cardMesh1.position.y = basePos.y + Math.sin(t * 2.5) * 0.14 + atkPulse * 0.5 + summonLift;
+      cardMesh1.position.z = basePos.z + atkPulse * 1.35;
       cardMesh1.rotation.y = 0.25 + Math.sin(t * 1.6) * 0.22 + giroExtra;
 
       cardMesh2.position.y = 0.95 + Math.cos(t * 2.5) * 0.14;
@@ -1235,6 +1471,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
   }, [personagemP1, personagemP2, mundoAtual, modoCamera, qualidade3D, cartaCampoP1, cartaCampoP2]);
 
   const totalCartasRestantes = deckP1.length + maoP1.length;
+  const personagensDisponiveis = Object.values(PERSONAGENS).filter((p) => personagensDesbloqueados[p.id]);
 
   return (
     <div
@@ -1277,7 +1514,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(0,240,255,0.3)', paddingBottom: '10px' }}>
               <div>
                 <span style={{ fontSize: '10.5px', color: '#00f0ff', fontWeight: 'bold' }}>EMANUEL ART • SELEÇÃO DE AVATARES 3D</span>
-                <h3 style={{ margin: '2px 0 0 0', fontSize: '17px' }}>Perfil do Duelista, Modo & Habilidade da Partida</h3>
+                <h3 style={{ margin: '2px 0 0 0', fontSize: '17px' }}>Perfil do Duelista, Modo, Estilos Alternativos & Habilidade</h3>
               </div>
               <button
                 onClick={() => setModalSelecaoAberto(false)}
@@ -1324,22 +1561,30 @@ export default function YugiohDuelLinks3D({ onClose }) {
                   onChange={(e) => setPersonagemP2(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #ec4899', background: '#020617', color: '#fff', fontWeight: 'bold' }}
                 >
-                  {Object.values(PERSONAGENS).map((p) => (
+                  {personagensDisponiveis.map((p) => (
                     <option key={p.id} value={p.id}>{p.nome}</option>
                   ))}
                 </select>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))', gap: '10px', marginTop: '14px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px', marginTop: '14px' }}>
               {Object.values(PERSONAGENS).map((p) => {
+                const desbloqueado = Boolean(personagensDesbloqueados[p.id]);
                 const ativo = personagemP1 === p.id;
                 return (
                   <div
                     key={p.id}
-                    onClick={() => setPersonagemP1(p.id)}
+                    onClick={() => {
+                      if (!desbloqueado) {
+                        setDueloStatus(`🔒 ${p.nome} bloqueado! ${p.requisitoTexto || 'Complete a missão para jogar.'}`);
+                        return;
+                      }
+                      setPersonagemP1(p.id);
+                    }}
                     style={{
-                      cursor: 'pointer',
+                      cursor: desbloqueado ? 'pointer' : 'not-allowed',
+                      opacity: desbloqueado ? 1 : 0.65,
                       borderRadius: '14px',
                       padding: '8px',
                       background: ativo ? 'rgba(2, 132, 199, 0.35)' : 'rgba(2, 6, 23, 0.75)',
@@ -1348,8 +1593,13 @@ export default function YugiohDuelLinks3D({ onClose }) {
                     }}
                   >
                     <AvatarPreview3D personagemId={p.id} />
-                    <div style={{ fontWeight: '900', fontSize: '13px', color: p.corHex }}>{p.nome}</div>
+                    <div style={{ fontWeight: '900', fontSize: '12.5px', color: p.corHex }}>{p.nome}</div>
                     <div style={{ fontSize: '9.5px', color: '#94a3b8', marginBottom: '5px' }}>{p.titulo}</div>
+                    {!desbloqueado && (
+                      <div style={{ fontSize: '9px', color: '#f87171', fontWeight: 'bold', marginBottom: '4px' }}>
+                        🔒 {p.requisitoTexto}
+                      </div>
+                    )}
                     <div style={{ fontSize: '9px', color: '#fde047', background: 'rgba(15,23,42,0.9)', padding: '5px', borderRadius: '8px' }}>
                       ⚡ <strong>{p.habilidade.nome}</strong>
                       <div style={{ color: '#cbd5e1', marginTop: '2px' }}>{p.habilidade.desc}</div>
@@ -1456,6 +1706,12 @@ export default function YugiohDuelLinks3D({ onClose }) {
           >
             STAGE {stage} • {nomeJogador || PERSONAGENS[personagemP1].nome}
           </div>
+
+          {deckInicialDesbloqueado && (
+            <span style={{ fontSize: '10px', color: '#4ade80', fontWeight: 'bold', background: 'rgba(20, 83, 45, 0.45)', padding: '3px 8px', borderRadius: '8px', border: '1px solid #4ade80' }}>
+              🃏 Deck Inicial Desbloqueado
+            </span>
+          )}
 
           <div style={{ display: 'flex', gap: '4px', background: 'rgba(2, 6, 23, 0.8)', padding: '3px', borderRadius: '10px', border: '1px solid #0284c7' }}>
             {[
@@ -1566,7 +1822,28 @@ export default function YugiohDuelLinks3D({ onClose }) {
       )}
 
       {/* 🌌 ARENA 3D PRINCIPAL */}
-      <main style={{ flexGrow: 1, position: 'relative', overflow: 'hidden', minHeight: '280px' }}>
+      <main
+        style={{ flexGrow: 1, position: 'relative', overflow: 'hidden', minHeight: '280px' }}
+        onPointerDown={(e) => {
+          if (e.target.closest('button, input, select')) return;
+          arrastandoCartaRef.current = true;
+          ponteiroAnteriorRef.current = { x: e.clientX, y: e.clientY };
+        }}
+        onPointerMove={(e) => {
+          if (!arrastandoCartaRef.current) return;
+          const dx = (e.clientX - ponteiroAnteriorRef.current.x) * 0.018;
+          const dy = (e.clientY - ponteiroAnteriorRef.current.y) * 0.018;
+          ponteiroAnteriorRef.current = { x: e.clientX, y: e.clientY };
+          const cur = posicaoCarta3DRef.current;
+          atualizarPosicaoCarta3D(cur.x + dx, cur.y - dy, cur.z);
+        }}
+        onPointerUp={() => {
+          arrastandoCartaRef.current = false;
+        }}
+        onPointerLeave={() => {
+          arrastandoCartaRef.current = false;
+        }}
+      >
         <div ref={mount3DRef} style={{ width: '100%', height: '100%', position: 'absolute', inset: 0, zIndex: 1 }} />
 
         <div
@@ -1582,31 +1859,95 @@ export default function YugiohDuelLinks3D({ onClose }) {
             boxSizing: 'border-box'
           }}
         >
-          {/* Topo HUD: Mundos + Placar LP */}
+          {/* Topo HUD: Mundos + Controle Livre da Carta 3D + Placar LP */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap', pointerEvents: 'auto' }}>
-            <div style={{ background: 'rgba(15, 23, 42, 0.85)', border: '1px solid #00f0ff', borderRadius: '12px', padding: '6px 9px', backdropFilter: 'blur(8px)' }}>
-              <span style={{ fontSize: '9px', color: '#00f0ff', fontWeight: 'bold', display: 'block', marginBottom: '4px' }}>
-                🌌 MUNDOS ({MUNDOS[mundoAtual].nome})
-              </span>
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                {Object.keys(MUNDOS).map((k) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ background: 'rgba(15, 23, 42, 0.85)', border: '1px solid #00f0ff', borderRadius: '12px', padding: '6px 9px', backdropFilter: 'blur(8px)' }}>
+                <span style={{ fontSize: '9px', color: '#00f0ff', fontWeight: 'bold', display: 'block', marginBottom: '4px' }}>
+                  🌌 MUNDOS ({MUNDOS[mundoAtual].nome})
+                </span>
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                  {Object.keys(MUNDOS).map((k) => (
+                    <button
+                      key={k}
+                      onClick={() => selecionarMundo(k)}
+                      style={{
+                        padding: '3px 7px',
+                        borderRadius: '6px',
+                        border: mundoAtual === k ? '1px solid #fff' : '1px solid rgba(0,240,255,0.35)',
+                        background: mundoAtual === k ? '#0284c7' : 'rgba(2, 6, 23, 0.7)',
+                        color: '#fff',
+                        fontSize: '9px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {k.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Controle Livre da Carta 3D no Duelo (estilo carta móvel) */}
+              <div style={{ background: 'rgba(15, 23, 42, 0.88)', border: '1px solid #facc15', borderRadius: '12px', padding: '6px 9px', backdropFilter: 'blur(8px)', maxWidth: '245px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '9px', color: '#fde047', fontWeight: 'bold' }}>
+                    🖐️ CARTA 3D LIVRE ({posicaoCarta3D.x}, {posicaoCarta3D.y}, {posicaoCarta3D.z})
+                  </span>
                   <button
-                    key={k}
-                    onClick={() => selecionarMundo(k)}
-                    style={{
-                      padding: '3px 7px',
-                      borderRadius: '6px',
-                      border: mundoAtual === k ? '1px solid #fff' : '1px solid rgba(0,240,255,0.35)',
-                      background: mundoAtual === k ? '#0284c7' : 'rgba(2, 6, 23, 0.7)',
-                      color: '#fff',
-                      fontSize: '9px',
-                      fontWeight: 'bold',
-                      cursor: 'pointer'
-                    }}
+                    onClick={() => setPainelMovimentoAberto((v) => !v)}
+                    style={{ background: 'none', border: 'none', color: '#00f0ff', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}
                   >
-                    {k.toUpperCase()}
+                    {painelMovimentoAberto ? '−' : '+'}
                   </button>
-                ))}
+                </div>
+                {painelMovimentoAberto && (
+                  <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '9px', color: '#cbd5e1' }}>
+                    <div style={{ color: '#94a3b8' }}>Arraste na arena ou ajuste X / Y / Z:</div>
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                      <span>X:</span>
+                      <input
+                        type="range"
+                        min="-4"
+                        max="4"
+                        step="0.1"
+                        value={posicaoCarta3D.x}
+                        onChange={(e) => atualizarPosicaoCarta3D(e.target.value, posicaoCarta3D.y, posicaoCarta3D.z)}
+                        style={{ width: '100%', accentColor: '#00f0ff' }}
+                      />
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                      <span>Y:</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="3"
+                        step="0.1"
+                        value={posicaoCarta3D.y}
+                        onChange={(e) => atualizarPosicaoCarta3D(posicaoCarta3D.x, e.target.value, posicaoCarta3D.z)}
+                        style={{ width: '100%', accentColor: '#facc15' }}
+                      />
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                      <span>Z:</span>
+                      <input
+                        type="range"
+                        min="-3"
+                        max="4"
+                        step="0.1"
+                        value={posicaoCarta3D.z}
+                        onChange={(e) => atualizarPosicaoCarta3D(posicaoCarta3D.x, posicaoCarta3D.y, e.target.value)}
+                        style={{ width: '100%', accentColor: '#ec4899' }}
+                      />
+                    </label>
+                    <button
+                      onClick={() => atualizarPosicaoCarta3D(-1.35, 0.95, 0.5)}
+                      style={{ marginTop: '2px', padding: '3px 6px', borderRadius: '6px', border: '1px solid #00f0ff', background: 'rgba(2,6,23,0.8)', color: '#00f0ff', fontSize: '8.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      ↺ Centralizar Carta 3D
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1637,31 +1978,33 @@ export default function YugiohDuelLinks3D({ onClose }) {
             </div>
           </div>
 
-          {/* Modal de Missões */}
+          {/* Painel de Missões com Desbloqueios */}
           {activeTab === 'missoes' && (
             <div
               style={{
                 alignSelf: 'center',
-                background: 'rgba(15, 23, 42, 0.96)',
+                background: 'rgba(15, 23, 42, 0.97)',
                 border: '2px solid #eab308',
                 borderRadius: '16px',
                 padding: '12px',
                 width: '100%',
-                maxWidth: '450px',
+                maxWidth: '520px',
+                maxHeight: '52vh',
+                overflowY: 'auto',
                 pointerEvents: 'auto'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <strong style={{ color: '#fde047', fontSize: '12px' }}>🏆 MISSÕES COM RECOMPENSA</strong>
+                <strong style={{ color: '#fde047', fontSize: '12px' }}>🏆 MISSÕES E DESBLOQUEIOS</strong>
                 <button onClick={() => setActiveTab('gate')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {missoes.map((m) => (
-                  <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(2, 6, 23, 0.85)', padding: '7px 10px', borderRadius: '10px' }}>
+                  <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: 'rgba(2, 6, 23, 0.85)', padding: '7px 10px', borderRadius: '10px' }}>
                     <div>
                       <div style={{ fontSize: '11px', fontWeight: 'bold' }}>{m.titulo}</div>
                       <div style={{ fontSize: '9.5px', color: '#38bdf8' }}>
-                        {m.progresso}/{m.meta} • +{m.recompensaGems} 💎 / +{m.recompensaGold} 🪙
+                        {m.progresso}/{m.meta} • {m.desbloqueioTexto}
                       </div>
                     </div>
                     <button
@@ -1682,6 +2025,79 @@ export default function YugiohDuelLinks3D({ onClose }) {
                     </button>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Painel da Loja com Pacotes Exclusivos Emanuel ART */}
+          {activeTab === 'loja' && (
+            <div
+              style={{
+                alignSelf: 'center',
+                background: 'rgba(15, 23, 42, 0.97)',
+                border: '2px solid #00f0ff',
+                borderRadius: '16px',
+                padding: '12px',
+                width: '100%',
+                maxWidth: '540px',
+                maxHeight: '54vh',
+                overflowY: 'auto',
+                pointerEvents: 'auto'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <strong style={{ color: '#00f0ff', fontSize: '12px' }}>🛒 LOJA • PACOTES EXCLUSIVOS EMANUEL ART</strong>
+                <button onClick={() => setActiveTab('gate')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {PACOTES_EXCLUSIVOS.map((pacote) => {
+                  const desbloqueado = Boolean(pacotesDesbloqueados[pacote.id]);
+                  const podeComprar = desbloqueado && gems >= pacote.custoGems && gold >= pacote.custoGold;
+                  return (
+                    <div
+                      key={pacote.id}
+                      style={{
+                        background: 'rgba(2, 6, 23, 0.9)',
+                        border: `1px solid ${desbloqueado ? pacote.cor : '#475569'}`,
+                        borderRadius: '12px',
+                        padding: '9px 11px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '10px'
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '11.5px', fontWeight: 'bold', color: pacote.cor }}>
+                          {pacote.nome}
+                        </div>
+                        <div style={{ fontSize: '9.5px', color: '#cbd5e1', marginTop: '2px' }}>
+                          {pacote.descricao}
+                        </div>
+                        <div style={{ fontSize: '9.5px', color: '#fde047', marginTop: '3px' }}>
+                          Custo: {pacote.custoGems} 💎 + {pacote.custoGold} 🪙 {!desbloqueado && '• 🔒 Desbloqueie na Missão #3'}
+                        </div>
+                      </div>
+                      <button
+                        disabled={!podeComprar}
+                        onClick={() => comprarPacoteExclusivo(pacote)}
+                        style={{
+                          padding: '6px 11px',
+                          borderRadius: '9px',
+                          border: 'none',
+                          fontSize: '10px',
+                          fontWeight: '900',
+                          background: podeComprar ? pacote.cor : '#1e293b',
+                          color: podeComprar ? '#020617' : '#94a3b8',
+                          cursor: podeComprar ? 'pointer' : 'not-allowed',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {desbloqueado ? 'Comprar' : 'Bloqueado'}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1911,11 +2327,6 @@ export default function YugiohDuelLinks3D({ onClose }) {
               setActiveTab(tab.id);
               if (tab.id === 'gate') setModalSelecaoAberto(true);
               if (tab.id === 'duelos') iniciarNovaPartida30();
-              if (tab.id === 'loja' && gems >= 10) {
-                setGems((g) => g - 10);
-                setGold((gd) => gd + 100);
-                falarEmPortugues('Pacote holográfico Emanuel ART aberto! +100 Ouro!', personagemP1);
-              }
             }}
             style={{
               padding: '6px 4px',
