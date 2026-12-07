@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { CATALOGO_CARTAS as CATALOGO_EXTERNO } from './imagensdecardsem';
 
 const CATALOGO_BASE =
@@ -40,7 +40,7 @@ const BOOSTERS_CONFIG = [
     subtitulo: '5 Cards por Pacote • Vegatocnyx, Robotoc, Yugi & Kaiba',
     cor: '#00f0ff',
     borda: '#38bdf8',
-    imagemBooster: '/assets/boosters/13482.jpg',
+    imagemBooster: '/assets/boosters/boster1.jpg',
     chancePrismatica: 0.45
   },
   {
@@ -49,7 +49,7 @@ const BOOSTERS_CONFIG = [
     subtitulo: '5 Cards por Pacote • Destaque Robô Feminina & Guardião',
     cor: '#facc15',
     borda: '#f59e0b',
-    imagemBooster: '/assets/boosters/13481.jpg',
+    imagemBooster: '/assets/boosters/boster2.jpg',
     chancePrismatica: 0.55
   }
 ];
@@ -59,21 +59,18 @@ const TIPOS_PRISMATICA = [
     id: 'PRISMATICA_HOLO',
     nome: 'Prismática Holográfica',
     cor: '#00f0ff',
-    borda: 'linear-gradient(135deg, #00f0ff, #38bdf8, #a5f3fc)',
     sombra: '0 0 18px rgba(0, 240, 255, 0.75)'
   },
   {
     id: 'PRISMATICA_ARCO_IRIS',
     nome: 'Prismática Arco-Íris',
     cor: '#f472b6',
-    borda: 'linear-gradient(135deg, #f43f5e, #facc15, #4ade80, #38bdf8, #c084fc)',
     sombra: '0 0 20px rgba(244, 114, 182, 0.78)'
   },
   {
     id: 'PRISMATICA_ULTRA_FUTURISTA',
     nome: 'Prismática Ultra Futurista',
     cor: '#a855f7',
-    borda: 'linear-gradient(135deg, #a855f7, #00f0ff, #ec4899)',
     sombra: '0 0 24px rgba(168, 85, 247, 0.88), 0 0 12px rgba(0, 240, 255, 0.75)'
   }
 ];
@@ -163,6 +160,14 @@ function gerar5CartasBooster(boosterConfig) {
   return cartas;
 }
 
+function criarOpcoesPacotinhos(booster) {
+  return Array.from({ length: 5 }, (_, i) => ({
+    slot: i + 1,
+    selo: ['ALPHA', 'NEON', 'PRIME', 'GOLD', 'CYBER'][i] || `PACK #${i + 1}`,
+    corBorda: i % 2 === 0 ? booster.cor : '#a855f7'
+  }));
+}
+
 function gerarImagemResumoBaralho(nomeBaralho, cartas) {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
@@ -239,14 +244,25 @@ export default function BoosterEmanuelArt3D({
   const limiteGratisDiario = 3;
 
   const [pacotesProntos, setPacotesProntos] = useState(3);
-  const [animandoAbertura, setAnimandoAbertura] = useState(null);
-  const [cartasRecemAbertas, setCartasRecemAbertas] = useState([]);
 
+  // Etapas: 'idle' | 'escolher' | 'rasgar' | 'revelando'
+  const [etapaAbertura, setEtapaAbertura] = useState('idle');
+  const [opcoesPacotinhos, setOpcoesPacotinhos] = useState([]);
+  const [pacotinhoEscolhido, setPacotinhoEscolhido] = useState(null);
+  const [progressoCorte, setProgressoCorte] = useState(0);
+  const [cartasSaindo, setCartasSaindo] = useState([]);
+  const [cartasVisiveisCount, setCartasVisiveisCount] = useState(0);
+
+  const [cartasRecemAbertas, setCartasRecemAbertas] = useState([]);
   const [nomeBaralho, setNomeBaralho] = useState('Baralho Vegatocnyx & Robotoc');
   const [baralhoMontado, setBaralhoMontado] = useState([]);
   const [statusMsg, setStatusMsg] = useState(
-    '3 boosters grátis por dia disponíveis! Clique em Abrir Pacote ou Abrir Todos de Uma Vez.'
+    '3 boosters grátis por dia disponíveis! Clique em Abrir Pacote, escolha um pacotinho e passe o dedo/mouse para rasgar.'
   );
+
+  const raspandoRef = useRef(false);
+  const ultimoPontoRef = useRef(null);
+  const corteCanvasRef = useRef(null);
 
   const gratisRestantesHoje = useMemo(() => {
     const horasPassadas = (Date.now() - ultimoCicloGratis) / (1000 * 60 * 60);
@@ -279,39 +295,134 @@ export default function BoosterEmanuelArt3D({
     );
   };
 
-  const executarAberturaBoosters = (quantidadeParaAbrir) => {
-    const qtd = Math.max(1, Math.min(quantidadeParaAbrir, pacotesProntos));
-    if (qtd <= 0) {
-      setStatusMsg('⚠️ Nenhum booster disponível para abrir. Resgate grátis ou adicione boosters!');
+  const iniciarSelecaoPacotinho = () => {
+    if (pacotesProntos <= 0) {
+      setStatusMsg('⚠️ Nenhum booster na fila! Resgate grátis ou clique em "+1 Booster na Fila".');
       return;
     }
+    setOpcoesPacotinhos(criarOpcoesPacotinhos(boosterAtual));
+    setPacotinhoEscolhido(null);
+    setProgressoCorte(0);
+    setCartasSaindo([]);
+    setCartasVisiveisCount(0);
+    setEtapaAbertura('escolher');
+    setStatusMsg('Uma fileira de pacotinhos apareceu! Toque em um pacotinho para escolher.');
+  };
 
-    setAnimandoAbertura({
-      quantidade: qtd,
-      booster: boosterAtual
-    });
+  const escolherPacotinho = (pack) => {
+    setPacotinhoEscolhido(pack);
+    setProgressoCorte(0);
+    setEtapaAbertura('rasgar');
+    setStatusMsg(
+      `Pacotinho #${pack.slot} (${pack.selo}) selecionado! Passe o dedo ou o mouse sobre ele para rasgar.`
+    );
+  };
 
-    setTimeout(() => {
-      const todasNovas = [];
-      for (let p = 0; p < qtd; p++) {
-        todasNovas.push(...gerar5CartasBooster(boosterAtual));
+  const concluirRasgoERevelarCartas = () => {
+    if (etapaAbertura === 'revelando') return;
+    setProgressoCorte(100);
+    setEtapaAbertura('revelando');
+
+    const sorteadas = gerar5CartasBooster(boosterAtual);
+    setPacotesProntos((prev) => Math.max(0, prev - 1));
+    setCartasSaindo(sorteadas);
+    setCartasVisiveisCount(0);
+    setCartasRecemAbertas((prev) => [...sorteadas, ...prev]);
+    onAdicionarCartasAoDeck?.(sorteadas);
+
+    const qtdPrismaticas = sorteadas.filter((c) => Boolean(c.prismatica)).length;
+    setStatusMsg(
+      `⚡ Pacotinho rasgado! 5 cartas saindo (${qtdPrismaticas} prismática(s)). Exclua as que não gostar ou monte seu baralho!`
+    );
+  };
+
+  const abrirTodosDeUmaVez = () => {
+    const qtd = pacotesProntos;
+    if (qtd <= 0) {
+      setStatusMsg('⚠️ Nenhum booster disponível para abrir.');
+      return;
+    }
+    const todasNovas = [];
+    for (let p = 0; p < qtd; p++) {
+      todasNovas.push(...gerar5CartasBooster(boosterAtual));
+    }
+    setPacotesProntos(0);
+    setCartasSaindo(todasNovas);
+    setCartasVisiveisCount(todasNovas.length);
+    setCartasRecemAbertas((prev) => [...todasNovas, ...prev]);
+    onAdicionarCartasAoDeck?.(todasNovas);
+    setEtapaAbertura('revelando');
+
+    const qtdPrismaticas = todasNovas.filter((c) => Boolean(c.prismatica)).length;
+    setStatusMsg(
+      `⚡ ${qtd} booster(s) aberto(s) de uma vez! ${todasNovas.length} cartas (${qtdPrismaticas} prismática(s)).`
+    );
+  };
+
+  useEffect(() => {
+    if (etapaAbertura !== 'revelando' || cartasSaindo.length === 0) return;
+    if (cartasVisiveisCount >= cartasSaindo.length) return;
+
+    const timer = setTimeout(() => {
+      setCartasVisiveisCount((c) => c + 1);
+    }, 180);
+
+    return () => clearTimeout(timer);
+  }, [etapaAbertura, cartasSaindo, cartasVisiveisCount]);
+
+  useEffect(() => {
+    if (etapaAbertura !== 'rasgar') return;
+    const canvas = corteCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, [etapaAbertura, progressoCorte === 0]);
+
+  const registrarRiscoNaTela = (clientX, clientY) => {
+    const canvas = corteCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.save();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (ultimoPontoRef.current) {
+        ctx.moveTo(ultimoPontoRef.current.x, ultimoPontoRef.current.y);
+        ctx.lineTo(x, y);
+      } else {
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
       }
+      ctx.stroke();
+      ctx.restore();
+    }
 
-      setPacotesProntos((prev) => Math.max(0, prev - qtd));
-      setCartasRecemAbertas((prev) => [...todasNovas, ...prev]);
-      onAdicionarCartasAoDeck?.(todasNovas);
-      setAnimandoAbertura(null);
+    const distancia = ultimoPontoRef.current
+      ? Math.hypot(x - ultimoPontoRef.current.x, y - ultimoPontoRef.current.y)
+      : 18;
+    ultimoPontoRef.current = { x, y };
 
-      const qtdPrismaticas = todasNovas.filter((c) => Boolean(c.prismatica)).length;
-      setStatusMsg(
-        `⚡ ${qtd} booster(s) aberto(s)! ${todasNovas.length} cartas reveladas (${qtdPrismaticas} prismática(s)). Exclua as que não gostar ou monte seu baralho!`
-      );
-    }, 950);
+    setProgressoCorte((prev) => {
+      const proximo = Math.min(100, prev + Math.max(4, distancia * 0.22));
+      if (proximo >= 100) {
+        setTimeout(() => concluirRasgoERevelarCartas(), 80);
+      }
+      return proximo;
+    });
   };
 
   const excluirCartaRecemAberta = (uid) => {
     const alvo = cartasRecemAbertas.find((c) => c.uid === uid);
     setCartasRecemAbertas((prev) => prev.filter((c) => c.uid !== uid));
+    setCartasSaindo((prev) => prev.filter((c) => c.uid !== uid));
     setBaralhoMontado((prev) => prev.filter((c) => c.uid !== uid));
     if (alvo) {
       setStatusMsg(`🗑️ Carta "${alvo.nome}" excluída.`);
@@ -321,9 +432,7 @@ export default function BoosterEmanuelArt3D({
   const alternarCartaNoBaralho = (carta) => {
     setBaralhoMontado((prev) => {
       const existe = prev.some((c) => c.uid === carta.uid);
-      if (existe) {
-        return prev.filter((c) => c.uid !== carta.uid);
-      }
+      if (existe) return prev.filter((c) => c.uid !== carta.uid);
       return [...prev, carta];
     });
   };
@@ -444,6 +553,24 @@ export default function BoosterEmanuelArt3D({
         boxSizing: 'border-box'
       }}
     >
+      <style>{`
+        @keyframes giroPacotinho {
+          0% { transform: rotateY(-14deg) translateY(0px); }
+          50% { transform: rotateY(14deg) translateY(-6px); }
+          100% { transform: rotateY(-14deg) translateY(0px); }
+        }
+        @keyframes cartaSaindoAnim {
+          0% {
+            opacity: 0;
+            transform: translateY(36px) scale(0.75) rotate(-6deg);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0px) scale(1) rotate(0deg);
+          }
+        }
+      `}</style>
+
       <div
         style={{
           maxWidth: '1140px',
@@ -560,47 +687,6 @@ export default function BoosterEmanuelArt3D({
         ))}
       </div>
 
-      {animandoAbertura && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 260,
-            background: 'rgba(2, 6, 23, 0.92)',
-            backdropFilter: 'blur(10px)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px',
-            textAlign: 'center'
-          }}
-        >
-          <div
-            style={{
-              width: '140px',
-              height: '140px',
-              borderRadius: '50%',
-              border: `6px solid ${animandoAbertura.booster.cor}`,
-              boxShadow: `0 0 45px ${animandoAbertura.booster.cor}, inset 0 0 24px ${animandoAbertura.booster.cor}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '42px',
-              marginBottom: '14px'
-            }}
-          >
-            💥
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: '900', color: animandoAbertura.booster.cor }}>
-            RASGANDO {animandoAbertura.quantidade} BOOSTER(S) EMANUEL ART...
-          </div>
-          <div style={{ fontSize: '12px', color: '#e2e8f0', marginTop: '6px' }}>
-            Liberando {animandoAbertura.quantidade * 5} cartas com chance de Prismática Holográfica, Arco-Íris e Ultra Futurista!
-          </div>
-        </div>
-      )}
-
       <div style={{ maxWidth: '1140px', margin: '14px auto 0' }}>
         {abaAtiva === 'boosters' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -638,6 +724,7 @@ export default function BoosterEmanuelArt3D({
                         border: `1.5px solid ${b.borda}`,
                         background: 'linear-gradient(180deg, #e2e8f0, #0284c7)',
                         flexShrink: 0,
+                        position: 'relative',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
@@ -648,9 +735,29 @@ export default function BoosterEmanuelArt3D({
                         textAlign: 'center'
                       }}
                     >
-                      <span>EDIÇÃO LIMITADA</span>
-                      <span>MONSTERS EMANUEL ART</span>
-                      <span>5 CARDS</span>
+                      <img
+                        src={b.imagemBooster}
+                        alt={b.nome}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover'
+                        }}
+                      />
+                      <span style={{ position: 'relative', zIndex: 1, color: '#fde047', textShadow: '0 1px 3px #000' }}>
+                        EDIÇÃO LIMITADA
+                      </span>
+                      <span style={{ position: 'relative', zIndex: 1, color: '#fff', textShadow: '0 1px 3px #000' }}>
+                        EMANUEL ART
+                      </span>
+                      <span style={{ position: 'relative', zIndex: 1, color: '#00f0ff', textShadow: '0 1px 3px #000' }}>
+                        5 CARDS
+                      </span>
                     </div>
 
                     <div style={{ flex: 1 }}>
@@ -719,7 +826,7 @@ export default function BoosterEmanuelArt3D({
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   disabled={pacotesProntos <= 0}
-                  onClick={() => executarAberturaBoosters(1)}
+                  onClick={iniciarSelecaoPacotinho}
                   style={{
                     padding: '9px 15px',
                     borderRadius: '10px',
@@ -736,7 +843,7 @@ export default function BoosterEmanuelArt3D({
 
                 <button
                   disabled={pacotesProntos <= 0}
-                  onClick={() => executarAberturaBoosters(pacotesProntos)}
+                  onClick={abrirTodosDeUmaVez}
                   style={{
                     padding: '9px 15px',
                     borderRadius: '10px',
@@ -752,6 +859,230 @@ export default function BoosterEmanuelArt3D({
                 </button>
               </div>
             </div>
+
+            {etapaAbertura === 'escolher' && (
+              <div
+                style={{
+                  background: 'rgba(2, 6, 23, 0.95)',
+                  border: '2px solid #00f0ff',
+                  borderRadius: '18px',
+                  padding: '16px'
+                }}
+              >
+                <div style={{ fontSize: '13px', fontWeight: '900', color: '#00f0ff', marginBottom: '10px' }}>
+                  Escolha um dos pacotinhos girando:
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '12px',
+                    overflowX: 'auto',
+                    paddingBottom: '8px',
+                    perspective: '800px'
+                  }}
+                >
+                  {opcoesPacotinhos.map((pack, idx) => (
+                    <button
+                      key={pack.slot}
+                      onClick={() => escolherPacotinho(pack)}
+                      style={{
+                        minWidth: '108px',
+                        height: '162px',
+                        borderRadius: '14px',
+                        border: `2px solid ${pack.corBorda}`,
+                        background: 'linear-gradient(155deg, #0c4a6e, #0f172a 60%, #1e1b4b)',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 8px',
+                        animation: `giroPacotinho 2.4s ease-in-out ${idx * 0.22}s infinite`,
+                        boxShadow: `0 0 18px ${pack.corBorda}44`
+                      }}
+                    >
+                      <span style={{ fontSize: '9px', color: '#fde047', fontWeight: '900' }}>
+                        PACOTE #{pack.slot}
+                      </span>
+                      <span style={{ fontSize: '13px', fontWeight: '900', color: '#00f0ff' }}>
+                        {pack.selo}
+                      </span>
+                      <span style={{ fontSize: '9px', color: '#e2e8f0' }}>TOQUE PARA PEGAR</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {etapaAbertura === 'rasgar' && pacotinhoEscolhido && (
+              <div
+                style={{
+                  background: 'rgba(2, 6, 23, 0.96)',
+                  border: '2px solid #facc15',
+                  borderRadius: '18px',
+                  padding: '16px',
+                  textAlign: 'center',
+                  userSelect: 'none',
+                  touchAction: 'none'
+                }}
+              >
+                <div style={{ fontSize: '13px', fontWeight: '900', color: '#fde047', marginBottom: '4px' }}>
+                  Passe o dedo ou o mouse sobre o pacotinho para rasgar ({Math.round(progressoCorte)}%)
+                </div>
+                <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '12px' }}>
+                  Pacotinho #{pacotinhoEscolhido.slot} • {boosterAtual.nome}
+                </div>
+
+                <div
+                  onPointerDown={(e) => {
+                    raspandoRef.current = true;
+                    ultimoPontoRef.current = null;
+                    registrarRiscoNaTela(e.clientX, e.clientY);
+                  }}
+                  onPointerMove={(e) => {
+                    if (!raspandoRef.current) return;
+                    registrarRiscoNaTela(e.clientX, e.clientY);
+                  }}
+                  onPointerUp={() => {
+                    raspandoRef.current = false;
+                    ultimoPontoRef.current = null;
+                  }}
+                  onPointerLeave={() => {
+                    raspandoRef.current = false;
+                    ultimoPontoRef.current = null;
+                  }}
+                  style={{
+                    position: 'relative',
+                    width: '210px',
+                    height: '310px',
+                    margin: '0 auto 12px auto',
+                    borderRadius: '16px',
+                    overflow: 'hidden',
+                    border: '2px solid #00f0ff',
+                    background: 'linear-gradient(160deg, #0369a1, #0f172a 55%, #1e293b)',
+                    boxShadow: '0 0 28px rgba(0, 240, 255, 0.35)',
+                    cursor: 'crosshair'
+                  }}
+                >
+                  <img
+                    src={boosterAtual.imagemBooster}
+                    alt={boosterAtual.nome}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
+                  />
+
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '28%',
+                      left: '-8%',
+                      right: '-8%',
+                      height: '6px',
+                      background: 'linear-gradient(90deg, transparent, #fde047, #00f0ff, transparent)',
+                      transform: 'rotate(-7deg)',
+                      pointerEvents: 'none',
+                      opacity: 0.75
+                    }}
+                  />
+
+                  <canvas
+                    ref={corteCanvasRef}
+                    width={210}
+                    height={310}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      pointerEvents: 'none'
+                    }}
+                  />
+                </div>
+
+                <button
+                  onClick={concluirRasgoERevelarCartas}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '10px',
+                    border: '1px solid #facc15',
+                    background: 'rgba(250, 204, 21, 0.16)',
+                    color: '#fde047',
+                    fontWeight: 'bold',
+                    fontSize: '11px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Rasgar Pacote Agora
+                </button>
+              </div>
+            )}
+
+            {etapaAbertura === 'revelando' && cartasSaindo.length > 0 && (
+              <div
+                style={{
+                  background: 'rgba(15, 23, 42, 0.96)',
+                  border: '2px solid #22c55e',
+                  borderRadius: '18px',
+                  padding: '16px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                  <strong style={{ color: '#4ade80', fontSize: '13px' }}>
+                    Cartas Saindo ({cartasVisiveisCount}/{cartasSaindo.length})
+                  </strong>
+                  <button
+                    onClick={() => setEtapaAbertura('idle')}
+                    style={{
+                      padding: '5px 10px',
+                      borderRadius: '8px',
+                      border: '1px solid #00f0ff',
+                      background: 'transparent',
+                      color: '#00f0ff',
+                      fontSize: '10.5px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Concluir
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+                    gap: '12px'
+                  }}
+                >
+                  {cartasSaindo.slice(0, cartasVisiveisCount).map((carta) => (
+                    <div
+                      key={carta.uid}
+                      style={{
+                        background: 'linear-gradient(165deg, #0f172a, #1e293b)',
+                        border: carta.prismatica ? '2px solid #facc15' : `1.5px solid ${carta.cor || '#00f0ff'}`,
+                        borderRadius: '12px',
+                        padding: '8px',
+                        animation: 'cartaSaindoAnim 0.36s ease-out forwards',
+                        boxShadow: carta.prismatica?.sombra || 'none'
+                      }}
+                    >
+                      <div style={{ fontSize: '9px', color: carta.prismatica ? carta.prismatica.cor : '#00f0ff', fontWeight: '900' }}>
+                        {carta.prismatica ? `✨ ${carta.prismatica.nome}` : 'Padrão'}
+                      </div>
+                      <div style={{ fontSize: '12px', fontWeight: '900', color: '#fff', marginTop: '3px' }}>
+                        {carta.nome}
+                      </div>
+                      <div style={{ fontSize: '10px', color: '#94a3b8', fontFamily: 'monospace', marginTop: '2px' }}>
+                        ATK {carta.atk} / DEF {carta.def}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
