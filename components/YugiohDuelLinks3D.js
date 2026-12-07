@@ -4,10 +4,11 @@ import { CATALOGO_CARTAS as CATALOGO_EXTERNO } from './imagensdecardsem';
 import VitrineCartas3D from './VitrineCartas3D';
 
 /**
- * Componente: Yu-Gi-Oh! Duel Links Futurista 3D — Emanuel ART Edition
- * - Integrado ao catálogo externo ./imagensdecardsem.js (Universo Emanuel ART + Yu-Gi-Oh!)
- * - Integrado ao módulo VitrineCartas3D.js
- * - Carrega carta.imagem com qualidade original (SRGBColorSpace + anisotropia máxima) e fallback em Canvas
+- Componente: Yu-Gi-Oh! Duel Links Futurista 3D — Emanuel ART Edition
+- - Integrado ao catálogo externo ./imagensdecardsem.js (Universo Emanuel ART + Yu-Gi-Oh!)
+- - Integrado ao módulo VitrineCartas3D.js
+- - Envio direto de pacotes de presente e notificação de recebimento entre jogadores online
+- - Carrega carta.imagem com qualidade original (SRGBColorSpace + anisotropia máxima) e fallback em Canvas
  */
 
 const PERSONAGENS = {
@@ -387,8 +388,8 @@ function criarTexturaCanvasCarta(cartaInput) {
 }
 
 /**
- * Carrega carta.imagem mantendo qualidade original (SRGBColorSpace + anisotropia máxima);
- * em caso de erro (404/CORS), mantém a textura Canvas.
+- Carrega carta.imagem mantendo qualidade original (SRGBColorSpace + anisotropia máxima);
+- em caso de erro (404/CORS), mantém a textura Canvas.
  */
 function aplicarTexturaCartaComFallback(carta, materialAlvo, onCreatedTexture, rendererRef) {
   const fallbackTex = criarTexturaCanvasCarta(carta);
@@ -837,6 +838,20 @@ export default function YugiohDuelLinks3D({ onClose }) {
   const [activeTab, setActiveTab] = useState('gate');
   const [configOpen, setConfigOpen] = useState(false);
 
+  // Envio direto de pacotes de presente e notificações entre jogadores online na arena
+  const [destinatarioOnlineArena, setDestinatarioOnlineArena] = useState('Jeferson_ART');
+  const [pacotePresenteArenaId, setPacotePresenteArenaId] = useState('sonhos_emanuel_art');
+  const [notificacoesPresenteOnline, setNotificacoesPresenteOnline] = useState([
+    {
+      id: 'online-gift-1',
+      remetente: 'YugiDuel_BR',
+      pacoteId: 'sonhos_yugioh_limitado',
+      mensagem: 'YugiDuel_BR enviou um Pacote dos Sonhos Emanuel ART — Versão Yu-Gi-Oh! Limitado de presente online!',
+      hora: 'Agora',
+      recebido: false
+    }
+  ]);
+
   const [personagemP1, setPersonagemP1] = useState('emanuel');
   const [personagemP2, setPersonagemP2] = useState('kaiba');
   const [mundoAtual, setMundoAtual] = useState('dm');
@@ -1139,6 +1154,68 @@ export default function YugiohDuelLinks3D({ onClose }) {
         }
         return m;
       })
+    );
+  };
+
+  const enviarPacotePresenteOnlineNaArena = () => {
+    const pacoteObj =
+      PACOTES_EXCLUSIVOS.find((p) => p.id === pacotePresenteArenaId) || PACOTES_EXCLUSIVOS[0];
+    const alvo = (destinatarioOnlineArena || '').trim() || 'Duelista_Online';
+
+    if (gems < pacoteObj.custoGems || gold < pacoteObj.custoGold) {
+      setDueloStatus(
+        `⚠️ Recursos insuficientes para enviar "${pacoteObj.nome}" (${pacoteObj.custoGems} 💎 + ${pacoteObj.custoGold} 🪙).`
+      );
+      return;
+    }
+
+    setGems((g) => g - pacoteObj.custoGems);
+    setGold((gd) => gd - pacoteObj.custoGold);
+
+    const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const novaNotif = {
+      id: `online-gift-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      remetente: alvo,
+      pacoteId: pacoteObj.id,
+      mensagem: `🎁 Pacote "${pacoteObj.nome}" enviado de presente online para ${alvo}!`,
+      hora,
+      recebido: false
+    };
+
+    setNotificacoesPresenteOnline((prev) => [novaNotif, ...prev]);
+    setDueloStatus(`🎁 Pacote de presente online enviado para ${alvo}! Notificação emitida.`);
+    falarEmPortugues(`Pacote ${pacoteObj.nome} enviado online para ${alvo}!`, personagemP1);
+  };
+
+  const receberPacoteNotificadoNaArena = (notifId) => {
+    const notif = notificacoesPresenteOnline.find((n) => n.id === notifId);
+    if (!notif || notif.recebido) return;
+
+    const pacoteObj =
+      PACOTES_EXCLUSIVOS.find((p) => p.id === notif.pacoteId) || PACOTES_EXCLUSIVOS[0];
+    const novasCartas = pacoteObj.cartas.map((c, idx) => ({
+      ...c,
+      uid: `online-pack-${Date.now()}-${idx}`
+    }));
+
+    setPoolCartasJogador((prev) => [...novasCartas, ...prev]);
+    setMaoP1((prev) => [...novasCartas, ...prev].slice(0, 8));
+    setDeckP1((prev) => [...novasCartas, ...prev]);
+    if (novasCartas[0]) {
+      setCartaCampoP1(novasCartas[0]);
+    }
+    summonAnimRef.current = 1.0;
+    flipAnimRef.current = 1.0;
+
+    setNotificacoesPresenteOnline((prev) =>
+      prev.map((n) => (n.id === notifId ? { ...n, recebido: true } : n))
+    );
+    setDueloStatus(
+      `📥 "${pacoteObj.nome}" recebido online! "${novasCartas[0]?.nome}" invocado na Arena 3D.`
+    );
+    falarEmPortugues(
+      `Recebi o ${pacoteObj.nome} online! ${novasCartas[0]?.nome} em campo!`,
+      personagemP1
     );
   };
 
@@ -1472,6 +1549,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
 
   const totalCartasRestantes = deckP1.length + maoP1.length;
   const personagensDisponiveis = Object.values(PERSONAGENS).filter((p) => personagensDesbloqueados[p.id]);
+  const notifPendenteOnline = notificacoesPresenteOnline.find((n) => !n.recebido);
 
   return (
     <div
@@ -1859,6 +1937,44 @@ export default function YugiohDuelLinks3D({ onClose }) {
             boxSizing: 'border-box'
           }}
         >
+          {/* Notificação de Recebimento de Pacote Online na Arena */}
+          {notifPendenteOnline && (
+            <div
+              style={{
+                alignSelf: 'center',
+                background: 'rgba(15, 23, 42, 0.94)',
+                border: '1.5px solid #00f0ff',
+                borderRadius: '12px',
+                padding: '6px 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                flexWrap: 'wrap',
+                pointerEvents: 'auto',
+                boxShadow: '0 0 18px rgba(0, 240, 255, 0.3)'
+              }}
+            >
+              <span style={{ fontSize: '10.5px', color: '#fde047', fontWeight: 'bold' }}>
+                🔔 {notifPendenteOnline.mensagem}
+              </span>
+              <button
+                onClick={() => receberPacoteNotificadoNaArena(notifPendenteOnline.id)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#22c55e',
+                  color: '#020617',
+                  fontWeight: '900',
+                  fontSize: '10px',
+                  cursor: 'pointer'
+                }}
+              >
+                📥 Receber na Arena
+              </button>
+            </div>
+          )}
+
           {/* Topo HUD: Mundos + Controle Livre da Carta 3D + Placar LP */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap', pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -2029,7 +2145,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
             </div>
           )}
 
-          {/* Painel da Loja com Pacotes Exclusivos Emanuel ART */}
+          {/* Painel da Loja com Pacotes Exclusivos + Envio Direto & Notificações Online */}
           {activeTab === 'loja' && (
             <div
               style={{
@@ -2039,16 +2155,142 @@ export default function YugiohDuelLinks3D({ onClose }) {
                 borderRadius: '16px',
                 padding: '12px',
                 width: '100%',
-                maxWidth: '540px',
-                maxHeight: '54vh',
+                maxWidth: '580px',
+                maxHeight: '58vh',
                 overflowY: 'auto',
                 pointerEvents: 'auto'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ color: '#00f0ff', fontSize: '12px' }}>🛒 LOJA • PACOTES EXCLUSIVOS EMANUEL ART</strong>
+                <strong style={{ color: '#00f0ff', fontSize: '12px' }}>🛒 LOJA • PACOTES EXCLUSIVOS & PRESENTES ONLINE</strong>
                 <button onClick={() => setActiveTab('gate')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
               </div>
+
+              {/* Envio Direto de Pacote de Presente Online */}
+              <div
+                style={{
+                  background: 'rgba(2, 6, 23, 0.92)',
+                  border: '1px solid #facc15',
+                  borderRadius: '12px',
+                  padding: '9px 11px',
+                  marginBottom: '8px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px'
+                }}
+              >
+                <div style={{ fontSize: '10.5px', fontWeight: 'bold', color: '#fde047' }}>
+                  🎁 Enviar Pacote de Presente Entre Jogadores Online:
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <select
+                    value={pacotePresenteArenaId}
+                    onChange={(e) => setPacotePresenteArenaId(e.target.value)}
+                    style={{
+                      flex: 1,
+                      minWidth: '170px',
+                      padding: '5px 8px',
+                      borderRadius: '8px',
+                      border: '1px solid #0284c7',
+                      background: '#0f172a',
+                      color: '#fff',
+                      fontSize: '10px'
+                    }}
+                  >
+                    {PACOTES_EXCLUSIVOS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nome} ({p.custoGems}💎 + {p.custoGold}🪙)
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={destinatarioOnlineArena}
+                    onChange={(e) => setDestinatarioOnlineArena(e.target.value)}
+                    placeholder="Nick/ID do jogador online"
+                    style={{
+                      flex: 1,
+                      minWidth: '130px',
+                      padding: '5px 8px',
+                      borderRadius: '8px',
+                      border: '1px solid #00f0ff',
+                      background: '#0f172a',
+                      color: '#fff',
+                      fontSize: '10px'
+                    }}
+                  />
+                  <button
+                    onClick={enviarPacotePresenteOnlineNaArena}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: '#00f0ff',
+                      color: '#020617',
+                      fontWeight: '900',
+                      fontSize: '10px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🚀 Enviar Presente
+                  </button>
+                </div>
+              </div>
+
+              {/* Notificações Online */}
+              <div
+                style={{
+                  background: 'rgba(2, 6, 23, 0.85)',
+                  border: '1px solid rgba(0, 240, 255, 0.35)',
+                  borderRadius: '12px',
+                  padding: '8px 10px',
+                  marginBottom: '8px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '5px'
+                }}
+              >
+                <div style={{ fontSize: '10px', fontWeight: 'bold', color: '#00f0ff' }}>
+                  🔔 Notificações de Recebimento Online ({notificacoesPresenteOnline.length}):
+                </div>
+                {notificacoesPresenteOnline.map((n) => (
+                  <div
+                    key={n.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '8px',
+                      fontSize: '10px',
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      padding: '5px 8px',
+                      borderRadius: '8px'
+                    }}
+                  >
+                    <span style={{ color: '#e2e8f0' }}>
+                      <strong>[{n.hora}]</strong> {n.mensagem}
+                    </span>
+                    <button
+                      disabled={n.recebido}
+                      onClick={() => receberPacoteNotificadoNaArena(n.id)}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '9px',
+                        fontWeight: 'bold',
+                        background: n.recebido ? '#334155' : '#22c55e',
+                        color: n.recebido ? '#94a3b8' : '#020617',
+                        cursor: n.recebido ? 'not-allowed' : 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {n.recebido ? 'Recebido' : 'Receber'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {PACOTES_EXCLUSIVOS.map((pacote) => {
                   const desbloqueado = Boolean(pacotesDesbloqueados[pacote.id]);
