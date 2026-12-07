@@ -1,3 +1,4 @@
+import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -12,7 +13,6 @@ export class ShowSombraRobotocVegatocnyx {
     this.audience = [];
     this._disposed = false;
 
-    // Roteiro: História de criação + Piadas estilo stand-up / auditório
     this.roteiro = [
       {
         speaker: 'ROBOTOC',
@@ -97,11 +97,9 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   initLights() {
-    // Luz ambiente base
     this.ambientLight = new THREE.AmbientLight(0x2a1b4d, 1.2);
     this.scene.add(this.ambientLight);
 
-    // Holofotes frontais (Modo Auditório)
     this.frontSpotLeft = new THREE.SpotLight(0x00f3ff, 80, 30, Math.PI / 5, 0.5, 1);
     this.frontSpotLeft.position.set(-6, 9, 8);
     this.frontSpotLeft.target.position.set(-1.5, 1.5, 0);
@@ -114,7 +112,6 @@ export class ShowSombraRobotocVegatocnyx {
     this.frontSpotRight.castShadow = true;
     this.scene.add(this.frontSpotRight, this.frontSpotRight.target);
 
-    // Luz Traseira Dramática (Essencial para o Modo Sombra / Silhueta no Véu)
     this.backShadowLight = new THREE.SpotLight(0xffaa00, 10, 30, Math.PI / 3, 0.4, 1);
     this.backShadowLight.position.set(0, 4.5, -5.5);
     this.backShadowLight.target.position.set(0, 2, 2.8);
@@ -125,7 +122,6 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   buildStageAndCabaret() {
-    // Palco principal circular futurístico
     const stageGeo = new THREE.CylinderGeometry(7, 7.4, 0.6, 64);
     const stageMat = new THREE.MeshStandardMaterial({
       color: 0x11111d,
@@ -137,7 +133,6 @@ export class ShowSombraRobotocVegatocnyx {
     stage.receiveShadow = true;
     this.scene.add(stage);
 
-    // Anel Neon na borda do palco
     const ringGeo = new THREE.TorusGeometry(7.05, 0.08, 16, 100);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
     const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -145,7 +140,6 @@ export class ShowSombraRobotocVegatocnyx {
     ring.position.y = 0.01;
     this.scene.add(ring);
 
-    // Telão de Fundo Brilhante (Projeta sombra no véu no modo sombra)
     const backdropGeo = new THREE.PlaneGeometry(13, 6.5);
     this.backdropMat = new THREE.MeshBasicMaterial({
       color: 0x1a0b2e,
@@ -155,7 +149,6 @@ export class ShowSombraRobotocVegatocnyx {
     backdrop.position.set(0, 3.25, -4.8);
     this.scene.add(backdrop);
 
-    // Bar Cabaré Futurístico (Lado Esquerdo do Palco)
     const barGroup = new THREE.Group();
     barGroup.position.set(-5.2, 0, -2.5);
     barGroup.rotation.y = 0.4;
@@ -174,7 +167,6 @@ export class ShowSombraRobotocVegatocnyx {
     barNeon.position.y = 1.12;
     barGroup.add(barNeon);
 
-    // Garrafas luminosas no bar
     const bottleColors = [0x00f3ff, 0xff007f, 0x39ff14, 0xffbe0b];
     for (let i = 0; i < 6; i++) {
       const bottle = new THREE.Mesh(
@@ -186,7 +178,6 @@ export class ShowSombraRobotocVegatocnyx {
     }
     this.scene.add(barGroup);
 
-    // Palco da Banda / DJ ao Vivo (Lado Direito do Palco)
     const djBooth = new THREE.Mesh(
       new THREE.BoxGeometry(2.5, 1.1, 1.0),
       new THREE.MeshStandardMaterial({ color: 0x0d1b2a, metalness: 0.8, roughness: 0.2 })
@@ -203,7 +194,6 @@ export class ShowSombraRobotocVegatocnyx {
     equalizer.rotation.y = -0.4;
     this.scene.add(equalizer);
 
-    // Dançarinas Futurísticas de Cabaré (4 dançarinas laterais)
     const dancerPositions = [
       [-3.8, 0, -0.5],
       [3.8, 0, -0.5],
@@ -228,24 +218,20 @@ export class ShowSombraRobotocVegatocnyx {
     });
     const matNeon = new THREE.MeshBasicMaterial({ color: neonColor });
 
-    // Tronco estilizado
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.85, 16), matBody);
     torso.position.y = 1.25;
     torso.castShadow = true;
     group.add(torso);
 
-    // Saia / Anel holográfico cabaré
     const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.4, 20, 1, true), matNeon);
     skirt.position.y = 0.85;
     group.add(skirt);
 
-    // Cabeça
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matBody);
     head.position.y = 1.85;
     head.castShadow = true;
     group.add(head);
 
-    // Braços para cima dançando
     const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7), matNeon);
     armL.position.set(-0.32, 1.65, 0);
     armL.rotation.z = 0.5;
@@ -261,7 +247,6 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   buildCharacters() {
-    // 1. ROBOTOC 3D (Esquerda do centro)
     this.robotoc = this.createMainRobot({
       bodyColor: 0x1c2541,
       accentColor: 0x00f3ff,
@@ -271,7 +256,6 @@ export class ShowSombraRobotocVegatocnyx {
     this.robotoc.position.set(-1.3, 0, 0.2);
     this.scene.add(this.robotoc);
 
-    // 2. VEGATOCNYX 3D (Direita do centro)
     this.vegatocnyx = this.createMainRobot({
       bodyColor: 0x2b103b,
       accentColor: 0xff007f,
@@ -281,7 +265,6 @@ export class ShowSombraRobotocVegatocnyx {
     this.vegatocnyx.position.set(1.3, 0, 0.2);
     this.scene.add(this.vegatocnyx);
 
-    // Microfones de Pedestal Futurísticos
     [-1.1, 1.1].forEach((xPos) => {
       const micStand = new THREE.Mesh(
         new THREE.CylinderGeometry(0.03, 0.03, 1.6),
@@ -308,7 +291,6 @@ export class ShowSombraRobotocVegatocnyx {
     });
     const neonMat = new THREE.MeshBasicMaterial({ color: accentColor });
 
-    // Pernas
     const legGeo = new THREE.CylinderGeometry(0.14, 0.11, 1.1, 16);
     const legL = new THREE.Mesh(legGeo, armorMat);
     legL.position.set(-0.25, 0.55, 0);
@@ -318,7 +300,6 @@ export class ShowSombraRobotocVegatocnyx {
     legR.castShadow = true;
     group.add(legL, legR);
 
-    // Tronco
     const torsoGeo = isFemale
       ? new THREE.CylinderGeometry(0.32, 0.22, 1.05, 20)
       : new THREE.BoxGeometry(0.85, 1.1, 0.5);
@@ -327,12 +308,10 @@ export class ShowSombraRobotocVegatocnyx {
     torso.castShadow = true;
     group.add(torso);
 
-    // Núcleo de energia no peito
     const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), neonMat);
     core.position.set(0, 1.75, 0.28);
     group.add(core);
 
-    // Cabeça e Visor LED
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.5), armorMat);
     head.position.y = 2.55;
     head.castShadow = true;
@@ -342,7 +321,6 @@ export class ShowSombraRobotocVegatocnyx {
     visor.position.set(0, 2.56, 0.26);
     group.add(visor);
 
-    // Antenas / Crista estilizada
     if (isFemale) {
       const crest = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.5, 4), neonMat);
       crest.position.set(0, 2.95, -0.05);
@@ -356,7 +334,6 @@ export class ShowSombraRobotocVegatocnyx {
       group.add(antL, antR);
     }
 
-    // Braços articulados
     const armGeo = new THREE.CylinderGeometry(0.1, 0.08, 0.9, 12);
     const armL = new THREE.Mesh(armGeo, armorMat);
     armL.position.set(-0.58, 1.65, 0.1);
@@ -375,8 +352,6 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   buildShadowVeil() {
-    // Véu / Lenço Translúcido Futurístico na frente do palco
-    // Quando ativado, desce e recebe a projeção das sombras do Robotoc e Vegatocnyx
     const veilGeo = new THREE.PlaneGeometry(13.5, 6.2, 48, 32);
     const veilMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
@@ -389,7 +364,6 @@ export class ShowSombraRobotocVegatocnyx {
     });
 
     this.shadowVeil = new THREE.Mesh(veilGeo, veilMat);
-    // Começa recolhido no topo do palco (y = 9.5)
     this.shadowVeil.position.set(0, 9.5, 2.6);
     this.shadowVeil.receiveShadow = true;
     this.veilTargetY = 9.5;
@@ -398,7 +372,6 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   buildAudience() {
-    // Plateia 3D assistindo ao programa/cabaré
     const audienceMat = new THREE.MeshStandardMaterial({
       color: 0x0f0f1a,
       roughness: 0.6
@@ -406,7 +379,7 @@ export class ShowSombraRobotocVegatocnyx {
 
     for (let row = 0; row < 3; row++) {
       for (let seat = -7; seat <= 7; seat++) {
-        if (Math.abs(seat) < 1 && row === 0) continue; // Corredor central da câmera
+        if (Math.abs(seat) < 1 && row === 0) continue;
 
         const person = new THREE.Group();
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.8, 10), audienceMat);
@@ -415,7 +388,6 @@ export class ShowSombraRobotocVegatocnyx {
         head.position.y = 0.98;
         person.add(body, head);
 
-        // Bastão de luz neon da plateia
         if ((seat + row) % 2 === 0) {
           const glowStick = new THREE.Mesh(
             new THREE.CylinderGeometry(0.02, 0.02, 0.35),
@@ -438,17 +410,15 @@ export class ShowSombraRobotocVegatocnyx {
     this.isShadowMode = !this.isShadowMode;
 
     if (this.isShadowMode) {
-      // MODO SOMBRA: Desce o véu, apaga luzes frontais e estoura a luz de fundo
       this.veilTargetY = 3.0;
       this.frontSpotLeft.intensity = 2;
       this.frontSpotRight.intensity = 2;
       this.ambientLight.intensity = 0.25;
       this.backShadowLight.intensity = 450;
-      this.backdropMat.color.setHex(0xffb703); // Fundo âmbar/dourado quente para silhueta nítida
+      this.backdropMat.color.setHex(0xffb703);
       this.modeBtn.innerText = '🎭 Modo Atual: SOMBRA NO VÉU (Mudar para Auditório)';
       this.modeBtn.style.background = 'linear-gradient(90deg, #ff9e00, #ff007f)';
     } else {
-      // MODO AUDITÓRIO: Sobe o véu, acende o show de TV e cabaré neon
       this.veilTargetY = 9.5;
       this.frontSpotLeft.intensity = 80;
       this.frontSpotRight.intensity = 80;
@@ -476,7 +446,6 @@ export class ShowSombraRobotocVegatocnyx {
   }
 
   startSynthMusic() {
-    // Sintetizador leve em Web Audio API (batida eletrônica de cabaré futurístico)
     if (!this.audioCtx) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       this.audioCtx = new AudioContextClass();
@@ -540,7 +509,6 @@ export class ShowSombraRobotocVegatocnyx {
       z-index: 100;
     `;
 
-    // Barra Superior de Controles
     const topBar = document.createElement('div');
     topBar.style.cssText = `
       display: flex;
@@ -581,7 +549,6 @@ export class ShowSombraRobotocVegatocnyx {
 
     topBar.append(this.modeBtn, this.audioBtn);
 
-    // Caixa de Legenda / Stand-up ao Vivo na parte inferior
     const subtitleBox = document.createElement('div');
     subtitleBox.style.cssText = `
       max-width: 760px;
@@ -621,7 +588,6 @@ export class ShowSombraRobotocVegatocnyx {
     this._rafId = requestAnimationFrame(() => this.animate());
     const t = this.clock.getElapsedTime();
 
-    // Movimento suave do Véu descendo ou subindo + ondulação de tecido
     this.shadowVeil.position.y += (this.veilTargetY - this.shadowVeil.position.y) * 0.05;
     const posAttr = this.shadowVeil.geometry.attributes.position;
     for (let i = 0; i < posAttr.count; i++) {
@@ -632,21 +598,18 @@ export class ShowSombraRobotocVegatocnyx {
     }
     posAttr.needsUpdate = true;
 
-    // Animação do Robotoc (gesticulando quando fala)
     const rTalking = this.activeSpeaker === 'ROBOTOC';
     this.robotoc.position.y = Math.abs(Math.sin(t * 3)) * 0.06;
     this.robotoc.userData.armR.rotation.x = rTalking ? -0.8 + Math.sin(t * 10) * 0.4 : -0.2;
     this.robotoc.userData.head.rotation.y = Math.sin(t * 1.5) * 0.2;
     this.robotoc.userData.core.rotation.y = t * 3;
 
-    // Animação da Vegatocnyx
     const vTalking = this.activeSpeaker === 'VEGATOCNYX';
     this.vegatocnyx.position.y = Math.abs(Math.cos(t * 3)) * 0.06;
     this.vegatocnyx.userData.armL.rotation.x = vTalking ? -0.8 + Math.cos(t * 10) * 0.4 : -0.2;
     this.vegatocnyx.userData.head.rotation.y = Math.cos(t * 1.5) * 0.2;
     this.vegatocnyx.userData.core.rotation.y = -t * 3;
 
-    // Animação das Dançarinas do Cabaré
     this.dancers.forEach((dancer, idx) => {
       dancer.position.y = Math.abs(Math.sin(t * 5 + idx)) * 0.15;
       dancer.rotation.y = Math.sin(t * 2 + idx) * 0.6;
@@ -654,7 +617,6 @@ export class ShowSombraRobotocVegatocnyx {
       dancer.userData.armR.rotation.z = -0.5 - Math.sin(t * 6 + idx) * 0.3;
     });
 
-    // Animação da Plateia vibrando
     this.audience.forEach((person) => {
       person.position.y = -0.4 + Math.abs(Math.sin(t * 4 + person.userData.phase)) * 0.08;
       if (person.userData.glowStick) {
@@ -696,4 +658,29 @@ export class ShowSombraRobotocVegatocnyx {
       this.uiWrapper.parentNode.removeChild(this.uiWrapper);
     }
   }
+}
+
+export default function SombraRobotocVegatocnyxPage() {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const show = new ShowSombraRobotocVegatocnyx(el);
+    return () => {
+      show.dispose();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{
+        width: '100vw',
+        height: '100vh',
+        overflow: 'hidden',
+        backgroundColor: '#06040e'
+      }}
+    />
+  );
 }
