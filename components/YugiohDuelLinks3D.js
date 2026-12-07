@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CATALOGO_CARTAS as CATALOGO_EXTERNO } from './imagensdecardsem';
 import VitrineCartas3D from './VitrineCartas3D';
+import PacoteCardsEmanuelArt from './pacotecardsemanuelart';
 
 /**
 - Componente: Yu-Gi-Oh! Duel Links Futurista 3D — Emanuel ART Edition
 - - Integrado ao catálogo externo ./imagensdecardsem.js (Universo Emanuel ART + Yu-Gi-Oh!)
 - - Integrado ao módulo VitrineCartas3D.js
-- - Envio direto de pacotes de presente e notificação de recebimento entre jogadores online
+- - Integrado ao módulo PacoteCardsEmanuelArt.js (Caixa de Presente, 3 Efeitos, Prismáticas, Bilhetes & Envios Online)
 - - Carrega carta.imagem com qualidade original (SRGBColorSpace + anisotropia máxima) e fallback em Canvas
  */
 
@@ -1219,6 +1220,24 @@ export default function YugiohDuelLinks3D({ onClose }) {
     );
   };
 
+  const consumirRecursosDosPacotes = ({ gems: gDelta = 0, gold: gdDelta = 0 }) => {
+    setGems((g) => Math.max(0, g - (gDelta || 0)));
+    setGold((gd) => Math.max(0, gd - (gdDelta || 0)));
+  };
+
+  const adicionarCartasDosPacotes = (novasCartas) => {
+    if (!Array.isArray(novasCartas) || novasCartas.length === 0) return;
+    setPoolCartasJogador((prev) => [...novasCartas, ...prev]);
+    setMaoP1((prev) => [...novasCartas, ...prev].slice(0, 8));
+    setDeckP1((prev) => [...novasCartas, ...prev]);
+    if (novasCartas[0]) {
+      setCartaCampoP1(novasCartas[0]);
+    }
+    summonAnimRef.current = 1.0;
+    flipAnimRef.current = 1.0;
+    setDueloStatus(`🎁 ${novasCartas.length} carta(s) dos pacotes adicionadas ao duelo!`);
+  };
+
   const comprarPacoteExclusivo = (pacote) => {
     if (!pacotesDesbloqueados[pacote.id]) {
       setDueloStatus(`🔒 Conclua a missão correspondente para desbloquear o ${pacote.nome}!`);
@@ -1313,7 +1332,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
   };
 
   useEffect(() => {
-    if (modoJogo !== 'auto_maquina' || modalSelecaoAberto || activeTab === 'deck') return;
+    if (modoJogo !== 'auto_maquina' || modalSelecaoAberto || activeTab === 'deck' || activeTab === 'pacotes') return;
     if (lpJogador <= 0 || lpOponente <= 0) return;
 
     const timer = setInterval(() => {
@@ -1705,6 +1724,27 @@ export default function YugiohDuelLinks3D({ onClose }) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Central Completa de Pacotes, Presentes, Prismáticas & Bilhetes Emanuel ART */}
+      {activeTab === 'pacotes' && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 175,
+            backgroundColor: '#050814',
+            overflowY: 'auto'
+          }}
+        >
+          <PacoteCardsEmanuelArt
+            gems={gems}
+            gold={gold}
+            onConsumirRecursos={consumirRecursosDosPacotes}
+            onAdicionarCartasAoDeck={adicionarCartasDosPacotes}
+            onClose={() => setActiveTab('gate')}
+          />
         </div>
       )}
 
@@ -2145,7 +2185,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
             </div>
           )}
 
-          {/* Painel da Loja com Pacotes Exclusivos + Envio Direto & Notificações Online */}
+          {/* Painel da Loja com Acesso à Central Completa de Pacotes + Pacotes Exclusivos + Envios Online */}
           {activeTab === 'loja' && (
             <div
               style={{
@@ -2161,9 +2201,26 @@ export default function YugiohDuelLinks3D({ onClose }) {
                 pointerEvents: 'auto'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
                 <strong style={{ color: '#00f0ff', fontSize: '12px' }}>🛒 LOJA • PACOTES EXCLUSIVOS & PRESENTES ONLINE</strong>
-                <button onClick={() => setActiveTab('gate')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    onClick={() => setActiveTab('pacotes')}
+                    style={{
+                      padding: '4px 9px',
+                      borderRadius: '8px',
+                      border: '1px solid #facc15',
+                      background: 'rgba(250, 204, 21, 0.16)',
+                      color: '#fde047',
+                      fontSize: '9.5px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🎁 Abrir Central Completa de Pacotes
+                  </button>
+                  <button onClick={() => setActiveTab('gate')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
+                </div>
               </div>
 
               {/* Envio Direto de Pacote de Presente Online */}
@@ -2548,7 +2605,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
       <footer
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(5, 1fr)',
+          gridTemplateColumns: 'repeat(6, 1fr)',
           gap: '4px',
           background: 'rgba(10, 15, 29, 0.96)',
           borderTop: '2px solid #00f0ff',
@@ -2561,6 +2618,7 @@ export default function YugiohDuelLinks3D({ onClose }) {
           { id: 'duelos', icon: '🔄', label: 'Novo Deck 30' },
           { id: 'missoes', icon: '🏆', label: 'Missões' },
           { id: 'loja', icon: '🛒', label: 'Loja' },
+          { id: 'pacotes', icon: '🎁', label: 'Pacotes' },
           { id: 'deck', icon: '🃏', label: 'Vitrine 3D' }
         ].map((tab) => (
           <button
