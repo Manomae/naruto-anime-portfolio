@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import NotebookMascoteAgente, { type EventoAgenteMascote } from './components/NotebookMascoteAgente';
 
 interface Message {
   sender: 'user' | 'agent' | 'system';
@@ -49,6 +50,7 @@ export default function App() {
   const [provider, setProvider] = useState<'cloud' | 'local'>('cloud');
   const [model, setModel] = useState('gemini-2.5-flash');
   const [loading, setLoading] = useState(false);
+  const [eventoMascote, setEventoMascote] = useState<EventoAgenteMascote | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<PreviewFile | null>(null);
   const [loadingFile, setLoadingFile] = useState<boolean>(false);
@@ -138,6 +140,12 @@ export default function App() {
       setSelectedFile(fileData);
       setDraftContent(fileData.content);
       setOriginalContent(fileData.content);
+      setEventoMascote({
+        tipo: 'arquivo',
+        nomeArquivo: fileData.name,
+        tamanho: fileData.content?.length || 0,
+        hora: Date.now()
+      });
     } catch (err: any) {
       setMessages(prev => [
         ...prev,
@@ -160,6 +168,12 @@ export default function App() {
       await api.writeFile(selectedFile.path, draftContent);
       setOriginalContent(draftContent);
       setSelectedFile(prev => (prev ? { ...prev, content: draftContent } : null));
+      setEventoMascote({
+        tipo: 'arquivo',
+        nomeArquivo: selectedFile.name,
+        tamanho: draftContent.length,
+        hora: Date.now()
+      });
       setMessages(prev => [
         ...prev,
         { sender: 'system', text: `💾 Arquivo "${selectedFile.name}" salvo com sucesso.` }
@@ -198,6 +212,7 @@ export default function App() {
     const taskText = inputTask;
     setInputTask('');
     setMessages(prev => [...prev, { sender: 'user', text: taskText }]);
+    setEventoMascote({ tipo: 'pergunta', texto: taskText, hora: Date.now() });
     setLoading(true);
 
     try {
@@ -217,7 +232,7 @@ export default function App() {
   return (
     <div style={{ display: 'flex', height: '100vh', backgroundColor: '#0f172a', color: '#f8fafc', fontFamily: 'sans-serif' }}>
       {/* Painel Esquerdo: Chat / Controlo */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', borderRight: '1px solid #334155' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', borderRight: '1px solid #334155', minWidth: 0 }}>
         {/* Topbar */}
         <div style={{ padding: '12px 20px', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontWeight: 'bold', color: '#38bdf8', whiteSpace: 'nowrap' }}>🤖 EM Agent Desktop</span>
@@ -231,8 +246,13 @@ export default function App() {
           </button>
         </div>
 
+        {/* Notebook Futurístico com Mascotes Robotoc e Vegatocnyx */}
+        <div style={{ padding: '12px 20px 0 20px' }}>
+          <NotebookMascoteAgente compacto ultimoEvento={eventoMascote} />
+        </div>
+
         {/* Mensagens do Chat */}
-        <div style={{ flex: 1, padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ flex: 1, padding: '16px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {messages.map((m, idx) => (
             <div key={idx} style={{
               alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start',

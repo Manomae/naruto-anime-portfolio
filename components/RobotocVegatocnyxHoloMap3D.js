@@ -122,10 +122,8 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
   const cameraRef = useRef(null);
   const playerCarRef = useRef(null);
   const routeLineRef = useRef(null);
-  const northAngleRef = useRef(0);
-  const waypointPosRef = useRef({ x: 50, y: 0 });
   const [northHudPos, setNorthHudPos] = useState({ left: '48%', top: '-10px' });
-  const [pinkDotHudPos, setPinkDotHudPos] = useState({ left: '78%', top: '-8px' });
+  const [pinkDotHudPos] = useState({ left: '78%', top: '-8px' });
 
   // Cadastrar futuro usuário no mapa holográfico
   const adicionarHubUsuario = (e) => {
@@ -193,26 +191,33 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
   // 🎬 RENDERIZAÇÃO 3D (ESTRADAS, LISTRA ROSA DO CARRO, PRÉDIOS HOLOGRAMA, CARROS E PESSOAS)
   // =======================================================================================
   useEffect(() => {
-    if (!mountRef.current) return;
+    const domEl = mountRef.current;
+    if (!domEl) return;
 
-    const width = mountRef.current.clientWidth;
-    const height = mountRef.current.clientHeight;
+    const getTamanho = () => ({
+      w: domEl.clientWidth || window.innerWidth || 1280,
+      h: domEl.clientHeight || window.innerHeight || 720
+    });
+
+    const { w, h } = getTamanho();
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    // Tom azul-ciano claro futurista inspirado no minimapa do vídeo
     scene.background = new THREE.Color(0x0b192c);
     scene.fog = new THREE.FogExp2(0x0b192c, 0.018);
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 500);
+    const camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 500);
     camera.position.set(0, 22, 24);
     camera.lookAt(0, 0, 0);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    mountRef.current.appendChild(renderer.domElement);
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    domEl.appendChild(renderer.domElement);
 
     // Iluminação Holográfica Ciano & Rosa
     const ambient = new THREE.AmbientLight(0xffffff, 1.6);
@@ -226,7 +231,7 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
     pinkLight.position.set(0, 10, 0);
     scene.add(pinkLight);
 
-    // 1. BASE DO MAPA (Estilo Cyan-Teal do vídeo com grade urbana)
+    // 1. BASE DO MAPA (Estilo Cyan-Teal com grade urbana)
     const groundGeo = new THREE.PlaneGeometry(70, 70);
     const groundMat = new THREE.MeshStandardMaterial({
       color: 0x164e63,
@@ -241,17 +246,16 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
     gridHelper.position.y = 0.02;
     scene.add(gridHelper);
 
-    // 2. ESTRADAS & CRUZAMENTOS (Avenidas principais em X e Z + anel viário)
+    // 2. ESTRADAS & CRUZAMENTOS (Avenidas principais em X e Z)
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, roughness: 0.25, metalness: 0.1 });
     const laneLineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-    const criarEstrada = (w, d, x, z, horizontal = false) => {
-      const road = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), roadMat);
+    const criarEstrada = (roadW, roadD, x, z, horizontal = false) => {
+      const road = new THREE.Mesh(new THREE.BoxGeometry(roadW, 0.06, roadD), roadMat);
       road.position.set(x, 0.03, z);
       scene.add(road);
 
-      // Faixa central tracejada
-      const numTracos = Math.floor((horizontal ? w : d) / 2.2);
+      const numTracos = Math.floor((horizontal ? roadW : roadD) / 2.2);
       for (let i = -numTracos / 2; i < numTracos / 2; i++) {
         const dash = new THREE.Mesh(
           new THREE.BoxGeometry(horizontal ? 1.0 : 0.12, 0.07, horizontal ? 0.12 : 1.0),
@@ -262,7 +266,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       }
     };
 
-    // Ruas principais e secundárias
     criarEstrada(3.4, 60, 0, 0, false);
     criarEstrada(60, 3.4, 0, 0, true);
     criarEstrada(2.6, 50, -12, 0, false);
@@ -276,7 +279,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       const buildingGroup = new THREE.Group();
       buildingGroup.position.set(hub.pos.x, 0, hub.pos.z);
 
-      // Corpo translúcido holográfico do prédio
       const bGeo = new THREE.BoxGeometry(2.6, hub.altura, 2.6);
       const bMat = new THREE.MeshPhysicalMaterial({
         color: hub.cor,
@@ -292,14 +294,12 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       bMesh.position.y = hub.altura / 2;
       buildingGroup.add(bMesh);
 
-      // Estrutura Wireframe Holográfica externa
       const wireGeo = new THREE.EdgesGeometry(bGeo);
       const wireMat = new THREE.LineBasicMaterial({ color: hub.cor });
       const wireframe = new THREE.LineSegments(wireGeo, wireMat);
       wireframe.position.y = hub.altura / 2;
       buildingGroup.add(wireframe);
 
-      // Anel holográfico giratório no topo do prédio
       const ringGeo = new THREE.TorusGeometry(1.6, 0.06, 12, 48);
       const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -308,7 +308,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       buildingGroup.add(ring);
       holoRings.push(ring);
 
-      // Placa Holográfica Flutuante com Nome da Rede Social
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 128;
@@ -337,7 +336,7 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       scene.add(buildingGroup);
     });
 
-    // 4. CARRO PRINCIPAL DO JOGADOR (Com Cursor Seta Estilo Vídeo + Listra Rosa de Rota)
+    // 4. CARRO PRINCIPAL DO JOGADOR
     const playerCarGroup = new THREE.Group();
     const carBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.9, 0.35, 1.7),
@@ -346,7 +345,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
     carBody.position.y = 0.25;
     playerCarGroup.add(carBody);
 
-    // Anel/Cursor estilo GPS do vídeo em cima do carro
     const cursorRing = new THREE.Mesh(
       new THREE.RingGeometry(0.55, 0.72, 32),
       new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
@@ -365,7 +363,7 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
     scene.add(playerCarGroup);
     playerCarRef.current = playerCarGroup;
 
-    // 5. LISTRA ROSA DO CARRO (Trajeto GPS Luminoso Magenta #ff007f igual ao vídeo)
+    // 5. LISTRA ROSA DO CARRO (Trajeto GPS Luminoso Magenta)
     const alvo = destinoAtivo || hubsHolograficos[0];
     const pontosRota = [
       new THREE.Vector3(0, 0.14, 8),
@@ -417,7 +415,7 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       pessoas3D.push({ group: pGroup, dir: p % 2 === 0 ? 1 : -1, speed: 0.025 + (p % 4) * 0.008 });
     }
 
-    // Controles simples de arraste da câmera
+    // Controles de arraste da câmera
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
     let camAngle = 0;
@@ -436,10 +434,23 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       isDragging = false;
     };
 
-    const domEl = mountRef.current;
+    const handleResize = () => {
+      if (!domEl) return;
+      const { w: nw, h: nh } = getTamanho();
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+
     domEl.addEventListener('mousedown', onDown);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
+    window.addEventListener('resize', handleResize);
+
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(handleResize)
+      : null;
+    if (resizeObserver) resizeObserver.observe(domEl);
 
     let animId;
     const clock = new THREE.Clock();
@@ -448,13 +459,11 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Rotação dos anéis holográficos dos prédios
       holoRings.forEach((r, idx) => {
         r.rotation.z = t * 1.2 + idx;
         r.scale.setScalar(1 + Math.sin(t * 3 + idx) * 0.06);
       });
 
-      // Movimento suave do carro principal ao longo da listra rosa
       if (playerCarRef.current) {
         const progress = (t * 0.12) % 1;
         const pt = curveRota.getPointAt(progress);
@@ -462,14 +471,12 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
         playerCarRef.current.position.set(pt.x, 0, pt.z);
         playerCarRef.current.lookAt(pt.x + tangent.x, 0, pt.z + tangent.z);
 
-        // Atualiza distância dinâmica no banner superior
         const distRestante = Math.max(0, Math.round((1 - progress) * 45));
         if (distRestante < 12) {
           setInstrucaoNav((prev) => ({ ...prev, distancia: `${distRestante} m` }));
         }
       }
 
-      // Movimento dos carros nas vias
       carrosTrafego.forEach((c) => {
         if (c.eixoX) {
           c.mesh.position.x += c.vel;
@@ -480,7 +487,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
         }
       });
 
-      // Caminhada das pessoas nas calçadas
       pessoas3D.forEach((p, i) => {
         p.group.position.z += p.dir * p.speed;
         p.group.position.y = Math.abs(Math.sin(t * 8 + i)) * 0.05;
@@ -488,7 +494,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
         if (p.group.position.z < -22) p.dir = 1;
       });
 
-      // Câmera orbital ou estilo minimapa do vídeo
       if (modoVisao === 'hud' && playerCarRef.current) {
         camera.position.set(playerCarRef.current.position.x, 14, playerCarRef.current.position.z + 9);
         camera.lookAt(playerCarRef.current.position.x, 0, playerCarRef.current.position.z - 2);
@@ -499,7 +504,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
         camera.lookAt(0, 2, 0);
       }
 
-      // Atualiza posição do marcador "N" (Norte) na borda superior do HUD
       const nPercent = 50 + Math.sin(camAngle) * 38;
       setNorthHudPos({ left: `${nPercent}%`, top: '-10px' });
 
@@ -509,12 +513,15 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
 
     return () => {
       cancelAnimationFrame(animId);
-      if (domEl) {
-        domEl.removeEventListener('mousedown', onDown);
-        if (renderer.domElement) domEl.removeChild(renderer.domElement);
-      }
+      domEl.removeEventListener('mousedown', onDown);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) resizeObserver.disconnect();
+      if (renderer.domElement && domEl.contains(renderer.domElement)) {
+        domEl.removeChild(renderer.domElement);
+      }
+      renderer.dispose();
     };
   }, [hubsHolograficos, destinoAtivo, modoVisao]);
 
@@ -522,6 +529,8 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
     <div style={{
       position: 'fixed',
       inset: 0,
+      width: '100vw',
+      height: '100vh',
       backgroundColor: '#030712',
       zIndex: 500,
       display: 'flex',
@@ -697,7 +706,7 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
       </div>
 
       {/* =================================================================================
-          🧭 HUD DE NAVEGAÇÃO IDÊNTICO AO VÍDEO (BANNER "VIRE À ESQUERDA" + CAIXA ROSA)
+          🧭 HUD DE NAVEGAÇÃO (BANNER "VIRE À ESQUERDA" + CAIXA ROSA)
          ================================================================================= */}
       <div style={{
         position: 'absolute',
@@ -709,7 +718,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
         flexDirection: 'column',
         gap: '8px'
       }}>
-        {/* Banner Superior Azul Escuro + Quadrado Rosa com Seta */}
         <div style={{
           display: 'flex',
           alignItems: 'stretch',
@@ -748,7 +756,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
           </div>
         </div>
 
-        {/* Barra de Controles de Câmera + Marcador Norte (N) */}
         <div style={{
           position: 'relative',
           backgroundColor: 'rgba(15, 23, 42, 0.88)',
@@ -759,7 +766,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          {/* Bolinha Preta com "N" (Norte) igual ao vídeo */}
           <div style={{
             position: 'absolute',
             left: northHudPos.left,
@@ -780,7 +786,6 @@ export default function RobotocVegatocnyxHoloMap3D({ onClose }) {
             N
           </div>
 
-          {/* Bolinha Rosa de Waypoint igual ao vídeo */}
           <div style={{
             position: 'absolute',
             left: pinkDotHudPos.left,

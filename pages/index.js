@@ -5110,17 +5110,9 @@ export default function EmanuelOSPortal() {
         </div>
       )}
 
-      {hologramaAtivo && (
-        <div style={{ position: 'fixed', top: '80px', right: '20px', width: '320px', height: '240px', backgroundColor: 'rgba(255,255,255,0.88)', border: '2px solid #00f0ff', borderRadius: '16px', zIndex: 200, overflow: 'hidden', backdropFilter: 'blur(16px)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', backgroundColor: '#f0f9ff', borderBottom: '1px solid #bae6fd' }}>
-            <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>🌀 HOLOGRAMA 3D</span>
-            <button onClick={() => setHologramaAtivo(false)} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}>✕</button>
-          </div>
-          <div style={{ width: '100%', height: 'calc(100% - 28px)' }}>
-            <RobotocVegatocnyxHoloMap3D />
-          </div>
-        </div>
-      )}
+     {hologramaAtivo && (
+  <RobotocVegatocnyxHoloMap3D onClose={() => setHologramaAtivo(false)} />
+)}
 
       <AndroidHUDPanel open={androidHudAtivo} onClose={() => setAndroidHudAtivo(false)}>
         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px' }}>
