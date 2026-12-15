@@ -664,6 +664,490 @@ function PresépioReligiosoNatalModal({ onClose, noiteFelizAtiva, setNoiteFelizA
 }
 
 // =========================================================================================
+// 🍖🎄 --- NOVO MÓDULO NATAL: CHURRASCO DE NATAL 3D COM FAMÍLIA DE ROBÔS & CHESTER NA MESA ---
+// =========================================================================================
+function ChurrascoNatalFamilia3DModal({ onClose, noiteFelizAtiva, setNoiteFelizAtiva }) {
+  const mountChurrascoRef = useRef(null);
+
+  useEffect(() => {
+    if (!mountChurrascoRef.current) return;
+    const width = mountChurrascoRef.current.clientWidth || 780;
+    const height = mountChurrascoRef.current.clientHeight || 440;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 2.2, 8.5);
+    camera.lookAt(0, 0.3, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    mountChurrascoRef.current.appendChild(renderer.domElement);
+
+    const amb = new THREE.AmbientLight(0xfff7ed, 2.0);
+    scene.add(amb);
+    const warmLight = new THREE.PointLight(0xfbbf24, 4.5, 18);
+    warmLight.position.set(0, 3.2, 2.5);
+    scene.add(warmLight);
+    const grillGlow = new THREE.PointLight(0xf97316, 3.5, 10);
+    grillGlow.position.set(-3.2, 0.8, 0.5);
+    scene.add(grillGlow);
+
+    // Chão festivo
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(7.5, 36),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.2 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.35;
+    scene.add(floor);
+
+    // Mesa de Natal central com toalha vermelha e borda dourada
+    const tableGroup = new THREE.Group();
+    const tableTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.15, 2.15, 0.16, 32),
+      new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.45 })
+    );
+    tableTop.position.y = -0.35;
+    const tableGoldRim = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.04, 12, 36),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 })
+    );
+    tableGoldRim.rotation.x = Math.PI / 2;
+    tableGoldRim.position.y = -0.27;
+    const tablePedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.75, 1.0, 20),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 })
+    );
+    tablePedestal.position.y = -0.85;
+    tableGroup.add(tableTop, tableGoldRim, tablePedestal);
+
+    // Travessa + Chester dourado assado no centro da mesa
+    const platter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 0.62, 0.08, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.15 })
+    );
+    platter.position.set(0, -0.22, 0);
+
+    const chesterGroup = new THREE.Group();
+    const chesterBody = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 24, 20),
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.42, metalness: 0.1 })
+    );
+    chesterBody.scale.set(1.35, 0.82, 0.95);
+    const drumL = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, 0.34, 12),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.45 })
+    );
+    drumL.position.set(0.48, 0.04, 0.16);
+    drumL.rotation.z = -0.65;
+    const drumR = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, 0.34, 12),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.45 })
+    );
+    drumR.position.set(0.48, 0.04, -0.16);
+    drumR.rotation.z = -0.65;
+    chesterGroup.add(chesterBody, drumL, drumR);
+    chesterGroup.position.set(0, 0.02, 0);
+    tableGroup.add(platter, chesterGroup);
+
+    // Espetos de churrasco e pratos na mesa
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2 + 0.4;
+      const plate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.2, 0.03, 18),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
+      );
+      plate.position.set(Math.cos(ang) * 1.35, -0.25, Math.sin(ang) * 1.35);
+      const meatChunk = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.08, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.5 })
+      );
+      meatChunk.position.set(Math.cos(ang) * 1.35, -0.20, Math.sin(ang) * 1.35);
+      tableGroup.add(plate, meatChunk);
+    }
+
+    scene.add(tableGroup);
+
+    // Churrasqueira de Natal ao lado esquerdo com brasa e espeto
+    const grillGroup = new THREE.Group();
+    const grillBowl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.45, 0.55, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 })
+    );
+    grillBowl.position.y = -0.35;
+    const embers = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.64, 0.64, 0.08, 20),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xf97316, emissiveIntensity: 2.2 })
+    );
+    embers.position.y = -0.07;
+    const skewerMeat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.65, 14),
+      new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.45 })
+    );
+    skewerMeat.rotation.z = Math.PI / 2;
+    skewerMeat.position.y = 0.12;
+    grillGroup.add(grillBowl, embers, skewerMeat);
+    grillGroup.position.set(-3.35, -0.35, 0.4);
+    scene.add(grillGroup);
+
+    // Robotoc & Vegatocnyx + Família de Robôs reunidos ao redor da mesa
+    const robotoc = criarModeloRobotocEspetacular3D(true);
+    robotoc.robotGroup.position.set(-1.75, -0.35, 1.85);
+    robotoc.robotGroup.scale.set(0.88, 0.88, 0.88);
+    robotoc.robotGroup.lookAt(0, -0.35, 0);
+    scene.add(robotoc.robotGroup);
+
+    const vegatoc = criarModeloVegatocnyxEspetacular3D(true);
+    vegatoc.robotGroup.position.set(1.75, -0.35, 1.85);
+    vegatoc.robotGroup.scale.set(0.88, 0.88, 0.88);
+    vegatoc.robotGroup.lookAt(0, -0.35, 0);
+    scene.add(vegatoc.robotGroup);
+
+    // Robôs da família ao fundo e laterais
+    const criarRoboFamilia = (x, z, corAccent, escala) => {
+      const famGroup = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.34, 0.85, 20),
+        new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.2, metalness: 0.3, clearcoat: 1.0 })
+      );
+      body.position.y = 0.25;
+      const chestStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.16, 0.38),
+        new THREE.MeshStandardMaterial({ color: corAccent, emissive: corAccent, emissiveIntensity: 1.4 })
+      );
+      chestStrip.position.set(0, 0.42, 0.04);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 24, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.18, metalness: 0.25 })
+      );
+      head.position.y = 0.96;
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.16, 0.14),
+        new THREE.MeshStandardMaterial({ color: corAccent, emissive: corAccent, emissiveIntensity: 2.2 })
+      );
+      visor.position.set(0, 0.96, 0.26);
+      const hat = criarGorroNatal3D(0.65);
+      hat.position.set(0, 1.26, 0);
+      famGroup.add(body, chestStrip, head, visor, hat);
+      famGroup.position.set(x, -0.55, z);
+      famGroup.scale.set(escala, escala, escala);
+      famGroup.lookAt(0, -0.35, 0);
+      return famGroup;
+    };
+
+    const fam1 = criarRoboFamilia(-2.25, -1.65, 0x38bdf8, 0.82);
+    const fam2 = criarRoboFamilia(0, -2.35, 0xfacc15, 0.92);
+    const fam3 = criarRoboFamilia(2.25, -1.65, 0xa855f7, 0.80);
+    scene.add(fam1, fam2, fam3);
+
+    const clock = new THREE.Clock();
+    let animId;
+    const animate = () => {
+      animId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      robotoc.robotGroup.position.y = -0.35 + Math.sin(t * 2.4) * 0.04;
+      vegatoc.robotGroup.position.y = -0.35 + Math.cos(t * 2.4) * 0.04;
+      fam1.position.y = -0.55 + Math.sin(t * 2.0 + 1) * 0.03;
+      fam2.position.y = -0.55 + Math.sin(t * 2.0 + 2) * 0.03;
+      fam3.position.y = -0.55 + Math.sin(t * 2.0 + 3) * 0.03;
+      skewerMeat.rotation.x += 0.025;
+      chesterGroup.rotation.y = Math.sin(t * 0.8) * 0.18;
+
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    const node = mountChurrascoRef.current;
+    return () => {
+      cancelAnimationFrame(animId);
+      if (node && renderer.domElement && node.contains(renderer.domElement)) {
+        node.removeChild(renderer.domElement);
+      }
+      renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <div style={{
+      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+      backgroundColor: 'rgba(2, 6, 23, 0.82)', backdropFilter: 'blur(22px) saturate(160%)',
+      zIndex: 705, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      padding: '16px', boxSizing: 'border-box', color: '#fff'
+    }}>
+      <div style={{
+        width: '100%', maxWidth: '820px',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))',
+        border: '1.5px solid rgba(251, 146, 60, 0.75)',
+        borderRadius: '24px', padding: '16px',
+        boxShadow: '0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+          <div>
+            <strong style={{ fontSize: '14px', color: '#fed7aa' }}>🍖 CHURRASCO DE NATAL 3D — ROBOTOC, VEGATOCNYX, FAMÍLIA & CHESTER 🎄</strong>
+            <div style={{ fontSize: '10px', color: '#e2e8f0' }}>Família de robôs reunida na ceia com chester dourado e churrasqueira natalina</div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              onClick={() => setNoiteFelizAtiva(!noiteFelizAtiva)}
+              style={{
+                padding: '6px 12px', borderRadius: '10px', border: '1px solid #fde047',
+                backgroundColor: noiteFelizAtiva ? 'rgba(22, 163, 74, 0.75)' : 'rgba(255,255,255,0.12)',
+                color: '#fff', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer'
+              }}
+            >
+              {noiteFelizAtiva ? '🎶 Noite Feliz: Tocando' : '🎵 Tocar Noite Feliz'}
+            </button>
+            <button
+              onClick={onClose}
+              style={{ padding: '6px 12px', backgroundColor: 'rgba(239,68,68,0.85)', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}
+            >
+              ✕ Fechar
+            </button>
+          </div>
+        </div>
+        <div ref={mountChurrascoRef} style={{ width: '100%', height: '420px', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)' }} />
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================================
+// 📺🤖 --- NOVO MÓDULO 3D: SMART TV FUTURÍSTICA PARA ROBÔS (NETFLIX, HBO MAX & CRUNCHYROLL) ---
+// =========================================================================================
+function SmartTVFuturistica3DModal({ onClose }) {
+  const tvMountRef = useRef(null);
+  const [plataformaAtiva, setPlataformaAtiva] = useState('netflix');
+  const [urlPersonalizada, setUrlPersonalizada] = useState('');
+
+  const plataformasOficiais = {
+    netflix: {
+      nome: 'Netflix',
+      cor: '#e50914',
+      urlPadrao: 'https://www.netflix.com/browse',
+      descricao: 'Conecte sua própria conta Netflix para assistir filmes e séries ao vivo com Robotoc e Vegatocnyx.'
+    },
+    hbomax: {
+      nome: 'HBO Max',
+      cor: '#9333ea',
+      urlPadrao: 'https://play.max.com/',
+      descricao: 'Acesse sua própria conta HBO Max direto pela Smart TV Futurística 3D sem simulação.'
+    },
+    crunchyroll: {
+      nome: 'Crunchyroll',
+      cor: '#f97316',
+      urlPadrao: 'https://www.crunchyroll.com/',
+      descricao: 'Entre na sua conta Crunchyroll para assistir animes ao vivo na plataforma 3D de robôs e planetas.'
+    }
+  };
+
+  const infoAtual = plataformasOficiais[plataformaAtiva] || plataformasOficiais.netflix;
+  const destinoFinal = (urlPersonalizada.trim() || infoAtual.urlPadrao);
+
+  useEffect(() => {
+    if (!tvMountRef.current) return;
+    const width = tvMountRef.current.clientWidth || 760;
+    const height = tvMountRef.current.clientHeight || 220;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050b18);
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 0.55, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    tvMountRef.current.appendChild(renderer.domElement);
+
+    const amb = new THREE.AmbientLight(0xffffff, 2.2);
+    scene.add(amb);
+    const screenLight = new THREE.PointLight(0x00f0ff, 4.0, 12);
+    screenLight.position.set(0, 1.0, 2.0);
+    scene.add(screenLight);
+
+    // Smart TV Futurística 3D
+    const tvGroup = new THREE.Group();
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(3.5, 1.95, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.2 })
+    );
+    bezel.position.set(0, 0.85, -0.5);
+
+    const canvasScreen = document.createElement('canvas');
+    canvasScreen.width = 640;
+    canvasScreen.height = 360;
+    const ctxScreen = canvasScreen.getContext('2d');
+    ctxScreen.fillStyle = '#020617';
+    ctxScreen.fillRect(0, 0, 640, 360);
+    ctxScreen.strokeStyle = infoAtual.cor;
+    ctxScreen.lineWidth = 10;
+    ctxScreen.strokeRect(10, 10, 620, 340);
+    ctxScreen.fillStyle = infoAtual.cor;
+    ctxScreen.font = 'bold 46px Arial, sans-serif';
+    ctxScreen.textAlign = 'center';
+    ctxScreen.fillText(`SMART TV 3D • ${infoAtual.nome.toUpperCase()}`, 320, 155);
+    ctxScreen.fillStyle = '#e2e8f0';
+    ctxScreen.font = 'bold 22px Arial, sans-serif';
+    ctxScreen.fillText('Conecte sua conta real • Sem simulação', 320, 215);
+
+    const screenTex = new THREE.CanvasTexture(canvasScreen);
+    const screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.26, 1.72),
+      new THREE.MeshBasicMaterial({ map: screenTex })
+    );
+    screenMesh.position.set(0, 0.85, -0.42);
+
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.12, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.8, roughness: 0.2 })
+    );
+    stand.position.set(0, -0.18, -0.5);
+    tvGroup.add(bezel, screenMesh, stand);
+    scene.add(tvGroup);
+
+    // Robotoc & Vegatocnyx assistindo à TV 3D
+    const robParts = criarModeloRobotocEspetacular3D(true);
+    robParts.robotGroup.position.set(-1.35, -0.25, 1.35);
+    robParts.robotGroup.scale.set(0.75, 0.75, 0.75);
+    robParts.robotGroup.lookAt(0, 0.5, -0.5);
+    scene.add(robParts.robotGroup);
+
+    const vegParts = criarModeloVegatocnyxEspetacular3D(true);
+    vegParts.robotGroup.position.set(1.35, -0.25, 1.35);
+    vegParts.robotGroup.scale.set(0.75, 0.75, 0.75);
+    vegParts.robotGroup.lookAt(0, 0.5, -0.5);
+    scene.add(vegParts.robotGroup);
+
+    const clock = new THREE.Clock();
+    let animId;
+    const animate = () => {
+      animId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      robParts.robotGroup.position.y = -0.25 + Math.sin(t * 2.2) * 0.03;
+      vegParts.robotGroup.position.y = -0.25 + Math.cos(t * 2.2) * 0.03;
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    const node = tvMountRef.current;
+    return () => {
+      cancelAnimationFrame(animId);
+      if (node && renderer.domElement && node.contains(renderer.domElement)) {
+        node.removeChild(renderer.domElement);
+      }
+      renderer.dispose();
+    };
+  }, [plataformaAtiva, infoAtual.cor, infoAtual.nome]);
+
+  const abrirStreamingEmNovaAba = () => {
+    if (typeof window !== 'undefined') {
+      window.open(destinoFinal, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+      backgroundColor: 'rgba(2, 6, 23, 0.85)', backdropFilter: 'blur(22px) saturate(160%)',
+      zIndex: 710, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      padding: '16px', boxSizing: 'border-box', color: '#fff'
+    }}>
+      <div style={{
+        width: '100%', maxWidth: '840px', maxHeight: '92vh', overflowY: 'auto',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))',
+        border: '1.5px solid rgba(0, 240, 255, 0.7)',
+        borderRadius: '24px', padding: '16px',
+        boxShadow: '0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+          <div>
+            <strong style={{ fontSize: '14px', color: '#00f0ff' }}>📺 SMART TV FUTURÍSTICA 3D — NETFLIX, HBO MAX & CRUNCHYROLL</strong>
+            <div style={{ fontSize: '10px', color: '#cbd5e1' }}>{infoAtual.descricao}</div>
+          </div>
+          <button
+            onClick={onClose}
+            style={{ padding: '6px 12px', backgroundColor: 'rgba(239,68,68,0.85)', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}
+          >
+            ✕ Fechar TV 3D
+          </button>
+        </div>
+
+        <div ref={tvMountRef} style={{ width: '100%', height: '215px', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(0,240,255,0.35)', marginBottom: '10px' }} />
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+          {Object.entries(plataformasOficiais).map(([chave, cfg]) => (
+            <button
+              key={chave}
+              type="button"
+              onClick={() => setPlataformaAtiva(chave)}
+              style={{
+                padding: '7px 14px',
+                borderRadius: '10px',
+                border: `1.5px solid ${cfg.cor}`,
+                backgroundColor: plataformaAtiva === chave ? cfg.cor : 'rgba(15, 23, 42, 0.75)',
+                color: '#fff',
+                fontSize: '10.5px',
+                fontWeight: 'bold',
+                cursor: 'pointer'
+              }}
+            >
+              🎬 {cfg.nome}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={abrirStreamingEmNovaAba}
+            style={{
+              marginLeft: 'auto',
+              padding: '7px 14px',
+              borderRadius: '10px',
+              border: 'none',
+              backgroundColor: '#00f0ff',
+              color: '#020617',
+              fontSize: '10.5px',
+              fontWeight: '900',
+              cursor: 'pointer'
+            }}
+          >
+            🚀 Conectar Minha Conta & Assistir ({infoAtual.nome}) ➔
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap' }}>
+          <input
+            type="url"
+            value={urlPersonalizada}
+            onChange={(e) => setUrlPersonalizada(e.target.value)}
+            placeholder={`URL opcional da sua conta/sessão (${infoAtual.urlPadrao})...`}
+            style={{
+              flex: 1, minWidth: '220px', padding: '8px 10px', borderRadius: '8px',
+              border: '1px solid rgba(0,240,255,0.5)', backgroundColor: 'rgba(15,23,42,0.85)',
+              color: '#fff', fontSize: '10px', outline: 'none'
+            }}
+          />
+          <span style={{ fontSize: '9.5px', color: '#94a3b8' }}>
+            Destino ativo: <strong style={{ color: '#38bdf8' }}>{destinoFinal}</strong>
+          </span>
+        </div>
+
+        <div style={{ width: '100%', height: '240px', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)', backgroundColor: '#020617' }}>
+          <iframe
+            title={`Smart TV 3D - ${infoAtual.nome}`}
+            src={destinoFinal}
+            style={{ width: '100%', height: '100%', border: 'none' }}
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================================
 // 🛡️ --- ERROR BOUNDARY SEGURO PARA YU-GI-OH! DUEL LINKS 3D ---
 // =========================================================================================
 class YugiohSafeBoundary extends React.Component {
@@ -1303,9 +1787,9 @@ const PERGUNTAS_PRE_PROGRAMADAS_VEGATOCNYX = [
 
 function gerarReacaoEmojiAutomatica(texto, roboTipo) {
   const t = (texto || '').toLowerCase();
-  if (t.includes('natal') || t.includes('noite feliz') || t.includes('presépio')) return '🎄✨🙏';
+  if (t.includes('natal') || t.includes('noite feliz') || t.includes('presépio') || t.includes('churrasco')) return '🎄🍖✨';
   if (t.includes('mapa') || t.includes('globo') || t.includes('terra') || t.includes('espaço')) return '🌍🚀🛰️';
-  if (t.includes('jogo') || t.includes('duel') || t.includes('dança')) return '🎮💃⚡';
+  if (t.includes('jogo') || t.includes('duel') || t.includes('dança') || t.includes('tv')) return '🎮📺⚡';
   if (t.includes('oi') || t.includes('olá') || t.includes('ola') || t.includes('bom dia') || t.includes('boa tarde') || t.includes('boa noite')) {
     return roboTipo === 'vegatocnyx' ? '💖✨🤖' : '🤖⚡❄️';
   }
@@ -3597,17 +4081,21 @@ const BitcoinAnalysisPanel = () => {
 
   return (
     <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)', border: '2px solid #eab308', borderRadius: '16px', padding: '16px', color: '#0f172a', margin: '10px 0', fontFamily: 'sans-serif', boxShadow: '0 0 25px rgba(234, 179, 8, 0.15), inset 0 1px 0 rgba(255,255,255,0.6)', backdropFilter: 'blur(20px) saturate(150%)' }}>
-      <h3 style={{ color: '#d97706', fontSize: '13px', margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        ₿ ANALÍTICA & PREVISÃO BITCOIN <span style={{ fontSize: '9px', border: '1px solid #d97706', padding: '1px 5px', borderRadius: '8px' }}>G-AGI QUANT CORE v7.0</span>
-      </h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-        <div style={{ background: '#fff8f0', border: '1px solid #fde68a', borderRadius: '10px', padding: '10px' }}>
-          <span style={{ fontSize: '9px', color: '#d97706' }}>Preço Previsto:</span>
-          <strong style={{ display: 'block', fontSize: '16px', color: '#b45309', marginTop: '4px' }}>{data.price}</strong>
+      <h2 style={{ color: '#d97706', fontSize: '14px', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        ₿ ANÁLISE BITCOIN & CRIPTO G-AGI <span style={{ fontSize: '9px', backgroundColor: '#eab308', color: '#000', padding: '1px 6px', borderRadius: '8px' }}>QUANTUM</span>
+      </h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+        <div style={{ background: '#fffbeb', border: '1px solid #fde047', borderRadius: '10px', padding: '10px' }}>
+          <span style={{ fontSize: '9px', color: '#94a3b8', display: 'block' }}>Preço Atual (BTC)</span>
+          <strong style={{ fontSize: '16px', color: '#d97706' }}>{data.price}</strong>
         </div>
-        <div style={{ background: '#fff8f0', border: '1px solid #fde68a', borderRadius: '10px', padding: '10px' }}>
-          <span style={{ fontSize: '9px', color: '#d97706' }}>Confiança IA:</span>
-          <strong style={{ display: 'block', fontSize: '16px', color: '#16a34a', marginTop: '4px' }}>{data.ai_confidence}</strong>
+        <div style={{ background: '#fffbeb', border: '1px solid #fde047', borderRadius: '10px', padding: '10px' }}>
+          <span style={{ fontSize: '9px', color: '#94a3b8', display: 'block' }}>Variação 24h</span>
+          <strong style={{ fontSize: '16px', color: '#16a34a' }}>{data.change24h}</strong>
+        </div>
+        <div style={{ background: '#fffbeb', border: '1px solid #fde047', borderRadius: '10px', padding: '10px' }}>
+          <span style={{ fontSize: '9px', color: '#94a3b8', display: 'block' }}>Previsão G-AGI</span>
+          <strong style={{ fontSize: '12px', color: '#0284c7', display: 'block', marginTop: '4px' }}>{data.prediction}</strong>
         </div>
       </div>
     </div>
@@ -3615,1547 +4103,1040 @@ const BitcoinAnalysisPanel = () => {
 };
 
 // =========================================================================================
-// ☁️ --- CLOUDFLARE WORKER DEPLOYER ---
+// 🌐 --- COMPONENTE PRINCIPAL DO EMANUEL.OS v7.0 ---
 // =========================================================================================
-const CloudflareWorkerDeployer = ({ addLog }) => {
-  const [workerName, setWorkerName] = useState('emanuel-agi-edge-v7');
-  const [deploying, setDeploying] = useState(false);
+export default function EmanuelOSPortal() {
+  const [unlocked, setUnlocked] = useState(false);
+  const [step, setStep] = useState(1);
+  const [userInput, setUserInput] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
+  const [phoneStepVerified, setPhoneStepVerified] = useState(false);
+  const [selectedTicons, setSelectedTicons] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+  const [emailStepVerified, setEmailStepVerified] = useState(false);
 
-  const performDeploy = () => {
-    setDeploying(true);
-    if (addLog) addLog(`[CLOUDFLARE] Iniciando deploy global do Worker "${workerName}"...`);
-    setTimeout(() => {
-      setDeploying(false);
-      alert("✅ Worker publicado com sucesso na borda Cloudflare Edge!");
-      if (addLog) addLog(`[CLOUDFLARE: SUCCESS] Deploy concluído com sucesso.`);
-    }, 1500);
-  };
+  const [roboName, setRoboName] = useState("ROBOTOC");
+  const [roboNameManager] = useState(() => new RoboChestNameManager("ROBOTOC"));
 
-  return (
-    <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)', border: '2px solid #ea580c', borderRadius: '16px', padding: '16px', color: '#0f172a', margin: '10px 0', fontFamily: 'sans-serif', backdropFilter: 'blur(20px) saturate(150%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }}>
-      <h3 style={{ color: '#ea580c', fontSize: '13px', margin: '0 0 8px 0' }}>☁️ CLOUDFLARE WORKER DEPLOYER v7.0</h3>
-      <input type="text" value={workerName} onChange={(e) => setWorkerName(e.target.value)} style={{ width: '100%', padding: '8px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', color: '#0f172a', fontSize: '11px', outline: 'none', marginBottom: '8px', boxSizing: 'border-box' }} />
-      <button onClick={performDeploy} disabled={deploying} style={{ width: '100%', padding: '10px', backgroundColor: '#ea580c', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
-        {deploying ? '⚡ Deploying...' : '🚀 Executar Deploy Global G-AGI Edge'}
-      </button>
-    </div>
-  );
-};
+  const [mapaAtivo, setMapaAtivo] = useState('terrestre');
+  const [tipoEspaco3D, setTipoEspaco3D] = useState('sistemasolar');
+  const [animacoesEspacoAtivas, setAnimacoesEspacoAtivas] = useState(true);
+  const [dancaAtiva, setDancaAtiva] = useState(false);
+  const [vitrineAtiva, setVitrineAtiva] = useState(false);
+  const [hologramaAtivo, setHologramaAtivo] = useState(false);
+  const [devSplitAtivo, setDevSplitAtivo] = useState(false);
+  const [androidHudAtivo, setAndroidHudAtivo] = useState(false);
+  const [creatorStudioAtivo, setCreatorStudioAtivo] = useState(false);
+  const [miniRobotocAtivo, setMiniRobotocAtivo] = useState(true);
 
-// =========================================================================================
-// 🏛️ --- VITRINE VIRTUAL 3D DE VIDRO ---
-// =========================================================================================
-function VitrineVirtual3D({ modoAtual, onSelectModo, onRequestBluetoothConnection }) {
-  const container3dRef = useRef(null);
-  const sceneRef = useRef(null);
-  const groupVitrineRef = useRef(null);
+  const [jogo3DAtivo, setJogo3DAtivo] = useState(false);
+  const [yugiohAtivo, setYugiohAtivo] = useState(false);
 
-  useEffect(() => {
-    if (!container3dRef.current) return;
-    const width = container3dRef.current.clientWidth;
-    const height = container3dRef.current.clientHeight;
+  const [neveAtiva, setNeveAtiva] = useState(true);
+  const [noiteFelizAtiva, setNoiteFelizAtiva] = useState(false);
+  const [presépioModalAtivo, setPresépioModalAtivo] = useState(false);
+  const [churrascoModalAtivo, setChurrascoModalAtivo] = useState(false);
+  const [smartTVModalAtivo, setSmartTVModalAtivo] = useState(false);
+  const noiteFelizPlayerRef = useRef(null);
 
-    const scene = new THREE.Scene();
-    sceneRef.current = scene;
-
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.set(0, 2.5, 9);
-
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container3dRef.current.appendChild(renderer.domElement);
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
-    scene.add(ambientLight);
-
-    const spotCyan = new THREE.SpotLight(0x00f0ff, 6);
-    spotCyan.position.set(-5, 8, 5);
-    scene.add(spotCyan);
-
-    const spotWhite = new THREE.SpotLight(0xffffff, 6);
-    spotWhite.position.set(5, 8, 5);
-    scene.add(spotWhite);
-
-    const vitrineGroup = new THREE.Group();
-
-    const baseGeo = new THREE.CylinderGeometry(3.5, 3.8, 0.4, 32);
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc, roughness: 0.1, metalness: 0.9,
-      transparent: true, opacity: 0.85
-    });
-    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-    baseMesh.position.y = -1.2;
-    vitrineGroup.add(baseMesh);
-
-    const ringGeo = new THREE.TorusGeometry(3.6, 0.05, 16, 100);
-    const ringMat = new THREE.MeshBasicMaterial({ color: modoAtual === 'bluetooth' ? 0xeab308 : 0x0284c7 });
-    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-    ringMesh.rotation.x = Math.PI / 2;
-    ringMesh.position.y = -1.0;
-    vitrineGroup.add(ringMesh);
-
-    const glassGeo = new THREE.CylinderGeometry(3.5, 3.5, 4.5, 32, 1, true);
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, transmission: 0.9, opacity: 1, transparent: true,
-      roughness: 0.05, ior: 1.5, thickness: 0.5, side: THREE.DoubleSide
-    });
-    const glassMesh = new THREE.Mesh(glassGeo, glassMat);
-    glassMesh.position.y = 1.0;
-    vitrineGroup.add(glassMesh);
-
-    const contentGroup = new THREE.Group();
-
-    if (modoAtual === 'avatares' || modoAtual === 'bluetooth') {
-      const robot1Parts = criarModeloRobotocEspetacular3D(true);
-      const robot1 = robot1Parts.robotGroup;
-      robot1.position.set(-1.3, 0.2, 0);
-      robot1.scale.set(0.95, 0.95, 0.95);
-
-      const robot2Parts = criarModeloVegatocnyxEspetacular3D(true);
-      const robot2 = robot2Parts.robotGroup;
-      robot2.position.set(1.3, 0.2, 0);
-      robot2.scale.set(0.95, 0.95, 0.95);
-
-      contentGroup.add(robot1);
-      contentGroup.add(robot2);
-    } else {
-      const mapGeo = new THREE.IcosahedronGeometry(1.3, 2);
-      let mapColor = 0x0284c7;
-      if (modoAtual === 'mapa_terrestre') mapColor = 0x22c55e;
-      if (modoAtual === 'mapa_espacial') mapColor = 0x38bdf8;
-      if (modoAtual === 'mapa_quantico') mapColor = 0xa855f7;
-      if (modoAtual === 'mapa_orkut') mapColor = 0xea580c;
-      if (modoAtual === 'mapa_patologia') mapColor = 0xef4444;
-      if (modoAtual === 'mapa_ia') mapColor = 0xf43f5e;
-      if (modoAtual === 'mapa_antiguidades') mapColor = 0xd97706;
-      if (modoAtual === 'mapa_ressonancia') mapColor = 0x06b6d4;
-      if (modoAtual === 'mapa_aeroespacial') mapColor = 0x8b5cf6;
-      if (modoAtual === 'mapa_eleicoes2026') mapColor = 0x00ffcc;
-      if (modoAtual === 'mapa_geometric3d') mapColor = 0xff00ff;
-      if (modoAtual === 'mapa_agroflorestal') mapColor = 0x15803d;
-      if (modoAtual === 'mapa_cidadesinteligentes') mapColor = 0x00f0ff;
-      if (modoAtual === 'mapa_primos2esmola') mapColor = 0xfacc15;
-      if (modoAtual === 'mapa_consertoequipamentos') mapColor = 0x38bdf8;
-
-      const mapMesh = new THREE.Mesh(mapGeo, new THREE.MeshStandardMaterial({ color: mapColor, wireframe: true }));
-      mapMesh.position.y = 0.8;
-      contentGroup.add(mapMesh);
-    }
-
-    vitrineGroup.add(contentGroup);
-    scene.add(vitrineGroup);
-    groupVitrineRef.current = vitrineGroup;
-
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
-
-    const handleMouseDown = (e) => {
-      isDragging = true;
-      previousMousePosition = { x: e.clientX, y: e.clientY };
-    };
-
-    const handleMouseMove = (e) => {
-      if (!isDragging || !groupVitrineRef.current) return;
-      const deltaMove = { x: e.clientX - previousMousePosition.x, y: e.clientY - previousMousePosition.y };
-      groupVitrineRef.current.rotation.y += deltaMove.x * 0.01;
-      groupVitrineRef.current.rotation.x += deltaMove.y * 0.005;
-      previousMousePosition = { x: e.clientX, y: e.clientY };
-    };
-
-    const handleMouseUp = () => { isDragging = false; };
-
-    const domEl = container3dRef.current;
-    domEl.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    let animationFrameId;
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      if (groupVitrineRef.current && !isDragging) {
-        groupVitrineRef.current.rotation.y += 0.008;
-      }
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      if (domEl) {
-        domEl.removeEventListener('mousedown', handleMouseDown);
-        domEl.removeChild(renderer.domElement);
-      }
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [modoAtual]);
-
-  return (
-    <div style={{ position: 'relative', width: '100%', height: '280px', backgroundColor: 'rgba(240, 249, 255, 0.55)', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(0,240,255,0.45)', backdropFilter: 'blur(18px) saturate(150%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }}>
-      <div ref={container3dRef} style={{ width: '100%', height: '100%', cursor: 'grab' }} />
-      <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 10, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-        <button onClick={() => onSelectModo('avatares')} style={{ padding: '4px 8px', backgroundColor: modoAtual === 'avatares' ? '#0284c7' : 'rgba(255,255,255,0.8)', color: modoAtual === 'avatares' ? '#fff' : '#0f172a', border: '1px solid #0284c7', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-          🤖 Avatares Vitrine
-        </button>
-        <button onClick={() => { onSelectModo('bluetooth'); if (onRequestBluetoothConnection) onRequestBluetoothConnection(); }} style={{ padding: '4px 8px', backgroundColor: modoAtual === 'bluetooth' ? '#eab308' : 'rgba(255,255,255,0.8)', color: modoAtual === 'bluetooth' ? '#fff' : '#0f172a', border: '1px solid #eab308', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-          📶 Módulo Bluetooth 3D
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// =========================================================================================
-// 🪟 --- WINDOW DEV PANEL ROBOTOC ---
-// =========================================================================================
-function WindowDevPanelRobotoc({ onClose, onRequestBluetooth }) {
-  const [size, setSize] = useState({ width: 520, height: 580 });
-  const [pos, setPos] = useState({ x: 80, y: 60 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [modoVitrine, setModoVitrine] = useState('avatares');
-
-  const mapasDisponiveis = [
-    { id: 'mapa_terrestre', nome: '🌍 Terrestre', rota: '/mapa' },
-    { id: 'mapa_orkut', nome: '🧡 Orkut', rota: '/mapa-orkut' },
-    { id: 'mapa_espacial', nome: '🪐 Espacial', rota: '/espacial' },
-    { id: 'mapa_ressonancia', nome: '🧬 Ressonância', rota: '/mapa-ressonancia' },
-    { id: 'mapa_patologia', nome: '🔬 Patologia', rota: '/mapa-patologia' },
-    { id: 'mapa_ia', nome: '⚡ IA 3D', rota: '/mapa-ia' },
-    { id: 'mapa_antiguidades', nome: '🏛️ Antiguidades', rota: '/mapa-antiguidades' },
-    { id: 'mapa_quantico', nome: '⚛️ Quântico', rota: '/mapa-quantico' },
-    { id: 'mapa_aeroespacial', nome: '🛸 Aeroespacial', rota: '/mapaaeroespacial' },
-    { id: 'mapa_eleicoes2026', nome: '🗳️ Eleições 2026 3D', rota: '/MapaEleicoesBrasil20263D' },
-    { id: 'mapa_geometric3d', nome: '📐 PG Matemático 3D', rota: '/geometricMap3D' },
-    { id: 'mapa_agroflorestal', nome: '🌲 Agroflorestal', rota: '/mapaagroflorestal' },
-    { id: 'mapa_cidadesinteligentes', nome: '🏙️ Cidades Inteligentes', rota: '/cidadesinteligentesfuturistico' },
-    { id: 'mapa_primos2esmola', nome: '💛 Primos 2 Esmola', rota: '/projetoprimos2esmolaconjunto' },
-    { id: 'mapa_consertoequipamentos', nome: '🛠️ Conserto Equipamentos 3D', rota: '/consertodeequipamentos' }
-  ];
-
-  const handleMouseDownHeader = (e) => {
-    setIsDragging(true);
-    setDragOffset({ x: e.clientX - pos.x, y: e.clientY - pos.y });
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging) {
-      setPos({ x: e.clientX - dragOffset.x, y: e.clientY - dragOffset.y });
-    } else if (isResizing) {
-      setSize({ width: Math.max(380, e.clientX - pos.x), height: Math.max(400, e.clientY - pos.y) });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-    setIsResizing(false);
-  };
-
-  useEffect(() => {
-    if (isDragging || isResizing) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, isResizing]);
-
-  return (
-    <div style={{
-      position: 'fixed', top: `${pos.y}px`, left: `${pos.x}px`, width: `${size.width}px`, height: `${size.height}px`,
-      backgroundColor: 'rgba(255, 255, 255, 0.80)', border: '2px solid #00f0ff', borderRadius: '18px',
-      backdropFilter: 'blur(28px) saturate(160%)', zIndex: 300, boxShadow: '0 0 40px rgba(0,240,255,0.25), inset 0 1px 0 rgba(255,255,255,0.7)',
-      display: 'flex', flexDirection: 'column', overflow: 'hidden', color: '#0f172a', fontFamily: 'sans-serif'
-    }}>
-      <div
-        onMouseDown={handleMouseDownHeader}
-        style={{ padding: '12px 16px', backgroundColor: 'rgba(240, 249, 255, 0.85)', borderBottom: '1px solid #00f0ff', cursor: 'grab', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '14px' }}>💎</span>
-          <strong style={{ fontSize: '12px', color: '#0284c7', letterSpacing: '0.5px' }}>
-            PAINEL FUTURISTA DE DESENVOLVIMENTO ROBOTOC & VEGATOCNYX
-          </strong>
-        </div>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', fontSize: '16px', cursor: 'pointer' }}>✕</button>
-      </div>
-
-      <div style={{ flexGrow: 1, padding: '14px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <span style={{ fontSize: '10px', color: '#64748b' }}>
-          🏛️ <strong>Vitrine Virtual 3D de Vidro</strong> - Modelos Giratórios & Maquetes Interativas de Mapas
-        </span>
-
-        <VitrineVirtual3D
-          modoAtual={modoVitrine}
-          onSelectModo={(m) => setModoVitrine(m)}
-          onRequestBluetoothConnection={onRequestBluetooth}
-        />
-
-        <div>
-          <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>
-            🌐 SELECIONAR MAQUETE 3D DE MAPA NA VITRINE:
-          </span>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-            {mapasDisponiveis.map(m => (
-              <button
-                key={m.id}
-                onClick={() => setModoVitrine(m.id)}
-                style={{
-                  padding: '6px', borderRadius: '6px', border: '1px solid rgba(0,240,255,0.4)',
-                  backgroundColor: modoVitrine === m.id ? '#00f0ff' : '#f0f9ff',
-                  color: modoVitrine === m.id ? '#000' : '#0284c7', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer'
-                }}
-              >
-                {m.nome}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ backgroundColor: '#f0f9ff', padding: '10px', borderRadius: '10px', border: '1px solid #bae6fd' }}>
-          <span style={{ fontSize: '10px', color: '#16a34a', fontWeight: 'bold', display: 'block', marginBottom: '4px' }}>
-            ⚡ CONSOLE DE TESTES AGI & HARDWARE
-          </span>
-          <p style={{ margin: 0, fontSize: '9px', color: '#334155' }}>
-            Inspeção de shaders WebGL em tempo real. Os avatares e mapas renderizados sincronizam com periféricos via bluetooth automaticamente.
-          </p>
-        </div>
-      </div>
-
-      <div
-        onMouseDown={() => setIsResizing(true)}
-        style={{ position: 'absolute', bottom: 0, right: 0, width: '16px', height: '16px', cursor: 'nwse-resize', background: 'linear-gradient(135deg, transparent 50%, #00f0ff 50%)' }}
-      />
-    </div>
-  );
-}
-
-// =========================================================================================
-// 🌟 --- 🖥️ COMPONENTE PRINCIPAL DO NÚCLEO EMANUEL.OS (INDEX v7.0 WORKSTATION) --- 🖥️
-// =========================================================================================
-export default function EmanuelOSCore() {
-  const [bloqueado, setBloqueado] = useState(true);
-  const [etapaSeguranca, setEtapaSeguranca] = useState(1);
-  const [telefoneDigitado, setTelefoneDigitado] = useState('');
-  const [pinDigitado, setPinDigitado] = useState('');
-  const [emailDigitado, setEmailDigitado] = useState('');
-  const [chaveDigitada, setChaveDigitada] = useState('');
-
-  // 👤 Estados do Login Facial & Timer Beta (30 Minutos / Personalizado)
-  const [loginFacialAtivo, setLoginFacialAtivo] = useState(false);
-  const [tempoSessaoMinutos, setTempoSessaoMinutos] = useState(30);
-  const [statusFacial, setStatusFacial] = useState('Posicione o rosto para escaneamento neural...');
-  const videoLoginRef = useRef(null);
-
-  const [miniAssistantAberto, setMiniAssistantAberto] = useState(false);
-  const [yugiohGameAberto, setYugiohGameAberto] = useState(false);
-  const [jogoEspacial3DAberto, setJogoEspacial3DAberto] = useState(false);
-  const [motorIAFlutuante] = useState(() => new InteligenciaRobotocVegatocnyx());
-
-  // 🎄 Estados de Natal & Música "Noite Feliz"
-  const [presépioAberto, setPresépioAberto] = useState(false);
-  const [noiteFelizAtiva, setNoiteFelizAtiva] = useState(true);
-  const tocadorRef = useRef(null);
-
-  if (!tocadorRef.current) {
-    tocadorRef.current = criarTocadorNoiteFeliz();
-  }
-
-  const meusDadosReais = {
-    nome: "Emanuel da Silva (Comando Central Emanuel.OS)",
-    whatsapp: "5588981493989",
-    whatsappFormatado: "(88) 98149-3989",
-    email: "leeheroi123@gmail.com",
-    tiktok: "https://www.tiktok.com/@emanueldasilva26",
-    instagram: "https://www.instagram.com/emanuelsilva432",
-    threads: "https://www.threads.net/@emanuelsilva432",
-    github: "https://github.com/Manomae",
-    facebook: "https://www.facebook.com/leeheroi.heroi",
-    youtube: "https://youtube.com/@emanuelsilva2987?si=pd7120vlBFFa-6Hg"
-  };
-
-  const [holoMapAberto, setHoloMapAberto] = useState(false);
-  const [dancaPalcoAberto, setDancaPalcoAberto] = useState(false);
-
-  const [links3D] = useState([
-    { id: 1, tipo: 'youtube', titulo: 'Canal YouTube Emanuel', url: meusDadosReais.youtube, icone: '▶️', nuvem: 'google' },
-    { id: 2, tipo: 'tiktok', titulo: 'TikTok Emanuel', url: meusDadosReais.tiktok, icone: '🎵', nuvem: 'custom' },
-    { id: 3, tipo: 'instagram', titulo: 'Instagram Oficial', url: meusDadosReais.instagram, icone: '📸', nuvem: 'apple' },
-    { id: 4, tipo: 'github', titulo: 'Repositório GitHub', url: meusDadosReais.github, icone: '🐙', nuvem: 'microsoft' },
-    { id: 5, tipo: 'whatsapp', titulo: 'Contato WhatsApp Direct', url: `https://api.whatsapp.com/send?phone=${meusDadosReais.whatsapp}`, icone: '💬', nuvem: 'google' },
-    { id: 6, tipo: 'facebook', titulo: 'Facebook Oficial', url: meusDadosReais.facebook, icone: '📘', nuvem: 'microsoft' },
-    { id: 7, tipo: 'threads', titulo: 'Threads Oficial', url: meusDadosReais.threads, icone: '🧵', nuvem: 'apple' }
+  const [valorDoacao, setValorDoacao] = useState('0.10');
+  const [metodoPagamento, setMetodoPagamento] = useState('PIX');
+  const [cofreTotalEsmola, setCofreTotalEsmola] = useState(142.80);
+  const [metaRecordeEsmola] = useState(1000000.00);
+  const [ultimoDoador, setUltimoDoador] = useState('Emanuel ART & Jef primos');
+  const [historicoDoacoes, setHistoricoDoacoes] = useState([
+    { autor: 'Emanuel ART', valor: '0.10', metodo: 'PIX', hora: '08:15' },
+    { autor: 'Jef primos', valor: '0.10', metodo: 'PayPal', hora: '09:02' }
   ]);
 
-  const [servicosNuvemEmail] = useState({
-    google: { conectado: true, conta: 'leeheroi123@gmail.com', espaco: '15 GB / 2 TB' },
-    apple: { conectado: true, conta: 'emanuel@icloud.com', espaco: '5 GB / 200 GB' },
-    microsoft: { conectado: true, conta: 'emanuel@outlook.com', espaco: '1 TB OneDrive / Azure' },
-    custom: { conectado: true, conta: 'nuvem.emanuel-os.com', espaco: 'Ilimitado (G-AGI Vault)' }
-  });
-
-  const [locaisEmanuelOS] = useState([
-    { id: 1, nome: 'Emanuel.OS Core Data Center 01', categoria: '🖥️ Servidor de Dados & Nuvem Gemini AGI', cor: 0x00f0ff, lat: -3.7172, lng: -38.5437, ipCriptografado: 'AES256-88F9-EMA', trabalho: 'Engenharia de Software & AGI Node', urlExterna: 'https://maps.google.com/?q=-3.7172,-38.5437' },
-    { id: 2, nome: 'Estação Oceanográfica & Biologia Marinha', categoria: '🌊 Pesquisa de Espécies & Biofarmacêutica', cor: 0x00aaff, lat: -12.9714, lng: -38.5014, ipCriptografado: 'AES256-OCEAN-BIO', trabalho: 'Análise de Mapeamento Fluvial', urlExterna: 'https://maps.google.com/?q=-12.9714,-38.5014' },
-    { id: 3, nome: 'Usina Nuclear Central & Reator Limpo', categoria: '⚛️ Geração Nuclear, Fusão & Energia Limpa', cor: 0x00ffcc, lat: -23.0062, lng: -44.3182, ipCriptografado: 'AES256-NUK-POWER', trabalho: 'Monitoramento de Matriz Energética', urlExterna: 'https://maps.google.com/?q=-23.0062,-44.3182' },
-    { id: 4, nome: 'Usina Solar Neon & Painéis Fotovoltaicos', categoria: '☀️ Painéis Solares Neon & Sustentabilidade', cor: 0xffaa00, lat: -9.3833, lng: -40.5000, ipCriptografado: 'AES256-SOLAR-PWR', trabalho: 'Gestão de Energia Fotovoltaica', urlExterna: 'https://maps.google.com/?q=-9.3833,-40.5000' },
-    { id: 5, nome: 'Torre 5G/6G & Parque Eólico Futurístico', categoria: '📡 Rede 5G/6G, Turbinas Eólicas & IA', cor: 0xff00ff, lat: -3.2856, lng: -39.2667, ipCriptografado: 'AES256-5G6G-WIND', trabalho: 'Telecomunicações & IA Edge', urlExterna: 'https://maps.google.com/?q=-3.2856,-39.2667' },
-    { id: 6, nome: 'Terminal Portuário & Ferrovia Inteligente', categoria: '🚢 Logística, Navios Carga & Ferrovias IA', cor: 0x38bdf8, lat: -23.9608, lng: -46.3336, ipCriptografado: 'AES256-LOG-PORT', trabalho: 'Cadeia de Suprimentos Global', urlExterna: 'https://maps.google.com/?q=-23.9608,-46.3336' },
-    { id: 7, nome: 'Hospital Quântico & Biotecnologia', categoria: '🏥 Diagnóstico IA & Medicina Avançada', cor: 0xec4899, lat: -23.5505, lng: -46.6333, ipCriptografado: 'AES256-MED-BIO', trabalho: 'Saúde Digital e Biomedicina', urlExterna: 'https://maps.google.com/?q=-23.5505,-46.6333' },
-    { id: 8, nome: 'Estação Espacial / Aeroporto Quântico', categoria: '🚀 Satélites, Foguetes & Transporte Aéreo', cor: 0xfacc15, lat: -15.7942, lng: -47.8822, ipCriptografado: 'AES256-AERO-SPACE', trabalho: 'Navegação Aérea e Espacial', urlExterna: 'https://maps.google.com/?q=-15.7942,-47.8822' }
+  const [terminalLogs, setTerminalLogs] = useState([
+    "Núcleo Emanuel.OS v7.0 inicializado.",
+    "ROBOTOC & VEGATOCNYX 3D prontos.",
+    "15 Mapas Ativos Sincronizados (Incluindo Conserto 3D & Projeto Primos 2 Esmola Conjunto).",
+    "Proteção de Segurança em 7 Fases ativa."
   ]);
+  const [terminalInput, setTerminalInput] = useState('');
+  const [highlightGear, setHighlightGear] = useState(false);
 
-  const [estacaoSelecionada, setEstacaoSelecionada] = useState(null);
-  const [rotasAtivas, setRotasAtivas] = useState(true);
-  const [modoVisualizacao, setModoVisualizacao] = useState('realista');
-  const [localizacaoUsuario, setLocalizacaoUsuario] = useState("Aracati, CE - Brasil");
-  const [filtroCategoria, setFiltroCategoria] = useState('todos');
-
-  const [devPanelAberto, setDevPanelAberto] = useState(false);
-  const [androidHUDAberto, setAndroidHUDAberto] = useState(false);
-  const [creatorStudioAberto, setCreatorStudioAberto] = useState(false);
-  const [destacarBluetooth, setDestacarBluetooth] = useState(false);
-
-  const [input, setInput] = useState('');
-  const [messages, setMessages] = useState([{ sender: 'ia', text: 'Sistema Emanuel.OS v7.0 inicializado. Escolha uma pergunta rápida ou digite seu comando.' }]);
-  const [logs, setLogs] = useState(["[SYSTEM] Boot inicial concluído no Emanuel.OS v7.0."]);
-
-  const [mostrarBotaoEm, setMostrarBotaoEm] = useState(true);
-  const [mostrarPainelEm, setMostrarPainelEm] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState([{ sender: 'ia', text: 'Olá Emanuel! Sou sua IA G-AGI. Como posso ajudar hoje?' }]);
+  const [activeBotType, setActiveBotType] = useState('robotoc');
 
   const mountRef = useRef(null);
-  const sceneRef = useRef(null);
-  const robot1Ref = useRef(null);
-  const robot2Ref = useRef(null);
-  const earthGroupRef = useRef(null);
+  const robotRef = useRef(null);
+  const vegatocRef = useRef(null);
+  const earthRef = useRef(null);
+  const starFieldRef = useRef(null);
+  const snowFieldRef = useRef(null);
+  const sleighRef = useRef(null);
+  const dogRef = useRef(null);
+  const catRef = useRef(null);
+  const nativityRef = useRef(null);
   const ufoRef = useRef(null);
-  const aliensRef = useRef([]);
-  const satellitesRef = useRef([]);
-  const dogObjRef = useRef(null);
-  const catObjRef = useRef(null);
-  const sleighObjRef = useRef(null);
+  const alienRefs = useRef([]);
+  const satelliteRef = useRef(null);
+  const planetsRef = useRef([]);
+  const cameraRef = useRef(null);
 
-  const addLog = (msg) => {
-    setLogs(prev => [`[${new Date().toLocaleTimeString('pt-BR')}] ${msg}`, ...prev.slice(0, 40)]);
-  };
+  const [robotocEngine] = useState(() => new InteligenciaRobotocVegatocnyx());
 
   useEffect(() => {
-    if (!tocadorRef.current) return;
-    if (noiteFelizAtiva && !bloqueado) {
-      tocadorRef.current.iniciar();
+    if (!noiteFelizPlayerRef.current) {
+      noiteFelizPlayerRef.current = criarTocadorNoiteFeliz();
+    }
+    if (noiteFelizAtiva) {
+      noiteFelizPlayerRef.current.iniciar();
     } else {
-      tocadorRef.current.parar();
+      noiteFelizPlayerRef.current.parar();
     }
     return () => {
-      if (tocadorRef.current) tocadorRef.current.parar();
-    };
-  }, [noiteFelizAtiva, bloqueado]);
-
-  useEffect(() => {
-    let streamAtual = null;
-    if (loginFacialAtivo && typeof navigator !== 'undefined' && navigator.mediaDevices) {
-      setStatusFacial('Escaneando traços faciais no núcleo neural...');
-      navigator.mediaDevices.getUserMedia({ video: true })
-        .then((stream) => {
-          streamAtual = stream;
-          if (videoLoginRef.current) {
-            videoLoginRef.current.srcObject = stream;
-          }
-          setTimeout(() => {
-            setStatusFacial('✅ Rosto reconhecido: Emanuel (Acesso Beta liberado!)');
-            setBloqueado(false);
-            setLoginFacialAtivo(false);
-            addLog(`[LOGIN FACIAL BETA] Autenticação facial concluída para sessão de ${tempoSessaoMinutos} min.`);
-          }, 1800);
-        })
-        .catch(() => {
-          setStatusFacial('Câmera indisponível neste dispositivo. Use o login padrão ou o botão de teste rápido.');
-        });
-    }
-    return () => {
-      if (streamAtual) {
-        streamAtual.getTracks().forEach(track => track.stop());
+      if (noiteFelizPlayerRef.current) {
+        noiteFelizPlayerRef.current.parar();
       }
     };
-  }, [loginFacialAtivo, tempoSessaoMinutos]);
+  }, [noiteFelizAtiva]);
 
-  useEffect(() => {
-    if (bloqueado) return;
-    const ms = Math.max(1, tempoSessaoMinutos) * 60 * 1000;
-    const timer = setTimeout(() => {
-      setBloqueado(true);
-      setEtapaSeguranca(1);
-      addLog(`[TIMER SESSÃO] Tempo de sessão (${tempoSessaoMinutos} min) encerrado. Tela bloqueada por segurança.`);
-    }, ms);
-    return () => clearTimeout(timer);
-  }, [bloqueado, tempoSessaoMinutos]);
-
-  const perguntasRapidas = [
-    "Qual o status atual do núcleo da IA?",
-    "Mostrar rede de satélites e rotas.",
-    "Ativar protocolo de segurança quântica.",
-    "Resumir dados dos mapas 3D."
-  ];
-
-  const handleAvancarSeguranca = (e) => {
-    e.preventDefault();
-    if (etapaSeguranca === 1) {
-      if (telefoneDigitado.length < 4) return alert("Por favor, digite o telefone autorizado.");
-      setEtapaSeguranca(2);
-    } else if (etapaSeguranca === 2) {
-      if (pinDigitado !== "1234") return alert("PIN Incorreto (Tente '1234').");
-      setEtapaSeguranca(3);
-    } else if (etapaSeguranca === 3) {
-      if (!emailDigitado.includes("@")) return alert("E-mail inválido.");
-      setEtapaSeguranca(4);
-    } else if (etapaSeguranca === 4) {
-      if (chaveDigitada.toUpperCase() !== "EMANUEL") return alert("Palavra-chave inválida (Tente 'EMANUEL').");
-      setEtapaSeguranca(5);
-    } else if (etapaSeguranca === 5) {
-      setEtapaSeguranca(6);
-    } else if (etapaSeguranca === 6) {
-      setEtapaSeguranca(7);
-    } else if (etapaSeguranca === 7) {
-      setBloqueado(false);
-      addLog("[SEGURANÇA: 7 CAMADAS] Autenticação completa concedida via QR Code & Chave Tripla.");
-    }
+  const addLog = (msg) => {
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setTerminalLogs(prev => [...prev.slice(-25), `[${time}] ${msg}`]);
   };
 
   useEffect(() => {
-    if (bloqueado || !mountRef.current) return;
+    roboNameManager.onNameChange((novoNome) => {
+      setRoboName(novoNome);
+      addLog(`[NOMEROBOS3D] Nome no peito atualizado para: ${novoNome}`);
+    });
+  }, [roboNameManager]);
 
-    const width = mountRef.current.clientWidth || window.innerWidth;
-    const height = mountRef.current.clientHeight || window.innerHeight;
+  const handleFaceLogin = () => {
+    setErrorMsg('');
+    addLog("[FACE ID BETA] Iniciando autenticação biométrica simulada...");
+    setTimeout(() => {
+      setUnlocked(true);
+      addLog("[FACE ID BETA] Face reconhecida! Bem-vindo, Emanuel.");
+    }, 800);
+  };
+
+  const ticonsList = [
+    { id: 'ticon_1', emoji: '🚀', label: 'Foguete' },
+    { id: 'ticon_2', emoji: '🛡️', label: 'Escudo' },
+    { id: 'ticon_3', emoji: '💎', label: 'Diamante' },
+    { id: 'ticon_4', emoji: '🤖', label: 'Robô' },
+    { id: 'ticon_5', emoji: '⚡', label: 'Raio' },
+    { id: 'ticon_6', emoji: '👑', label: 'Coroa' }
+  ];
+
+  const correctSequence = ['ticon_4', 'ticon_1', 'ticon_5'];
+
+  const handleNextStep = () => {
+    setErrorMsg('');
+    if (step === 1) {
+      if (userInput.trim().toLowerCase() === 'emanuel') setStep(2);
+      else setErrorMsg("Chave de Acesso Inválida. Dica: emanuel");
+    } else if (step === 2) {
+      if (phoneInput.replace(/\D/g, '') === '981493989' && phoneStepVerified) {
+        setStep(3);
+      } else {
+        setErrorMsg("Digite o telefone 981493989 e clique em 'Confirmar Telefone'.");
+      }
+    } else if (step === 3) {
+      if (userInput.trim() === '2030') setStep(4);
+      else setErrorMsg("PIN Mestre Incorreto. Dica: 2030");
+    } else if (step === 4) {
+      if (userEmail.trim().toLowerCase() === 'leeheroi123@gmail.com' && emailStepVerified) {
+        setStep(5);
+      } else {
+        setErrorMsg("Digite o e-mail leeheroi123@gmail.com e clique em 'Confirmar E-mail'.");
+      }
+    } else if (step === 5) {
+      if (userInput.trim().toLowerCase() === 'agisystem') setStep(6);
+      else setErrorMsg("Palavra-Chave Incorreta. Dica: agisystem");
+    } else if (step === 6) {
+      if (selectedTicons.join(',') === correctSequence.join(',')) setStep(7);
+      else setErrorMsg("Sequência Ticons incorreta! Tente: Robô -> Foguete -> Raio");
+    } else if (step === 7) {
+      setUnlocked(true);
+      addLog("[SISTEMA] Autenticação de 7 fases concluída. Emanuel.OS Online.");
+    }
+    setUserInput('');
+  };
+
+  const handleSelectTicon = (id) => {
+    if (selectedTicons.includes(id)) setSelectedTicons(selectedTicons.filter(item => item !== id));
+    else if (selectedTicons.length < 3) setSelectedTicons([...selectedTicons, id]);
+  };
+
+  const handleDoarEsmola = (e) => {
+    e.preventDefault();
+    const valorNumerico = parseFloat(valorDoacao);
+    if (isNaN(valorNumerico) || valorNumerico <= 0) {
+      return alert("Informe um valor válido de até 0.10 dólar por dia.");
+    }
+    if (valorNumerico > 0.10) {
+      return alert("Limite máximo diário por doação no Projeto Primos 2 Esmola Conjunto: $0.10/dia.");
+    }
+    const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setCofreTotalEsmola(prev => Number((prev + valorNumerico).toFixed(2)));
+    setUltimoDoador('Emanuel ART & Jef primos');
+    setHistoricoDoacoes(prev => [
+      { autor: 'Emanuel ART', valor: valorNumerico.toFixed(2), metodo: metodoPagamento, hora: horaAtual },
+      ...prev.slice(0, 7)
+    ]);
+    addLog(`[PROJETO PRIMOS 2 ESMOLA CONJUNTO] Doação de $${valorNumerico.toFixed(2)} via ${metodoPagamento} registrada! Saque bloqueado até a meta recorde.`);
+  };
+
+  const handleTentativaSaqueBloqueada = () => {
+    addLog("[COFRE ESMOLA CONJUNTO] Tentativa de saque bloqueada: saque indisponível para Emanuel ART, Jef primos ou qualquer participante antes de atingir a meta recorde.");
+    alert("🔒 Saque Bloqueado! Ninguém (nem Emanuel ART, nem Jef primos, nem terceiros) pode sacar até que o cofre atinja a meta recorde de $1.000.000,00. O valor será dividido igualmente entre os participantes ao bater a meta.");
+  };
+
+  const handleChatSubmit = async (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    const msg = chatInput.trim();
+    setChatMessages(prev => [...prev, { sender: 'user', text: msg }]);
+    setChatInput('');
+
+    let reply = '';
+    try {
+      reply = await coreAssistant.process(msg);
+    } catch {
+      reply = null;
+    }
+
+    if (!reply || reply.includes("não entendi")) {
+      const m = msg.toLowerCase();
+      if (m.includes("mapa")) reply = "Temos 15 mapas ativos! Destaque para Conserto 3D e Projeto Primos 2 Esmola Conjunto.";
+      else if (m.includes("esmola")) reply = `Cofre atual: $${cofreTotalEsmola.toFixed(2)} de $${metaRecordeEsmola.toLocaleString('pt-BR')}. Limite de $0.10/dia e divisão igualitária na meta recorde!`;
+      else if (m.includes("robo")) reply = "ROBOTOC e VEGATOCNYX 3D operam em 99.9% de sincronia com o sistema.";
+      else reply = "Processamento G-AGI: Comando compreendido. O sistema permanece estável.";
+    }
+
+    setChatMessages(prev => [...prev, { sender: 'ia', text: reply }]);
+  };
+
+  const handleTerminalCmd = (e) => {
+    e.preventDefault();
+    if (!terminalInput.trim()) return;
+    const cmd = terminalInput.trim().toLowerCase();
+    addLog(`> ${terminalInput}`);
+
+    if (cmd === 'help') {
+      addLog("Comandos: status, mapas, clear, esmola, reset-ticons, gears, robo-name [nome], noitefeliz, presepio, churrasco, tv");
+    } else if (cmd === 'status') {
+      addLog("STATUS: Tudo operacional. 15 mapas ativos.");
+    } else if (cmd === 'mapas') {
+      addLog("Mapas: Terrestre, Orkut, Espacial, Ressonância, Patologia, IA 3D, Antiguidades, Quântico, Aeroespacial, Eleições 2026 3D, PG Matemático 3D, Agroflorestal 3D, Cidades Inteligentes Futurístico 3D, Conserto Equipamentos 3D, Projeto Primos 2 Esmola Conjunto.");
+    } else if (cmd === 'esmola') {
+      addLog(`PROJETO PRIMOS 2 ESMOLA CONJUNTO: $${cofreTotalEsmola.toFixed(2)} / $${metaRecordeEsmola.toLocaleString('pt-BR')} (Limite $0.10/dia).`);
+    } else if (cmd === 'noitefeliz') {
+      setNoiteFelizAtiva(prev => !prev);
+      addLog("[NATAL] Música Noite Feliz alternada.");
+    } else if (cmd === 'presepio') {
+      setPresépioModalAtivo(true);
+      addLog("[NATAL] Abrindo Presépio Religioso 3D.");
+    } else if (cmd === 'churrasco') {
+      setChurrascoModalAtivo(true);
+      addLog("[NATAL] Abrindo Churrasco de Natal 3D com a família e chester.");
+    } else if (cmd === 'tv') {
+      setSmartTVModalAtivo(true);
+      addLog("[SMART TV 3D] Abrindo Smart TV Futurística 3D (Netflix, HBO Max, Crunchyroll).");
+    } else if (cmd === 'clear') {
+      setTerminalLogs([]);
+    } else if (cmd === 'gears') {
+      setHighlightGear(true);
+      addLog("[GEAR] Solicitando conexão de periféricos neurais.");
+      setTimeout(() => setHighlightGear(false), 3000);
+    } else if (cmd.startsWith('robo-name ')) {
+      const novo = cmd.replace('robo-name ', '').trim().toUpperCase();
+      if (novo) {
+        roboNameManager.setName(novo);
+      }
+    } else {
+      addLog("Comando desconhecido. Digite 'help'.");
+    }
+    setTerminalInput('');
+  };
+
+  useEffect(() => {
+    if (!unlocked || !mountRef.current) return;
+
+    const width = mountRef.current.clientWidth || 800;
+    const height = mountRef.current.clientHeight || 500;
 
     const scene = new THREE.Scene();
-    sceneRef.current = scene;
+    scene.background = new THREE.Color(0xdbeafe);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.set(0, 1.5, 11.5);
+    cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    if (mapaAtivo === 'espacial') {
+      camera.position.set(0, 1.2, 11);
+    } else if (mapaAtivo === 'conserto_equipamentos') {
+      camera.position.set(0, 0.9, 5.2);
+    } else if (mapaAtivo === 'projeto_primos_esmola') {
+      camera.position.set(0, 0.8, 5.8);
+    } else {
+      camera.position.set(0, 0, 5.5);
+    }
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mountRef.current.appendChild(renderer.domElement);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 2.2);
     scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0x00f0ff, 3.0);
+    const dirLight = new THREE.DirectionalLight(0x38bdf8, 3.0);
     dirLight.position.set(5, 8, 5);
     scene.add(dirLight);
 
-    const lightLeft = new THREE.PointLight(0xff007f, 3.0, 15);
-    lightLeft.position.set(-6, 3, 4);
-    scene.add(lightLeft);
-
-    const lightRight = new THREE.PointLight(0x00f0ff, 3.0, 15);
-    lightRight.position.set(6, 3, 4);
-    scene.add(lightRight);
-
-    // ❄️ Neve 3D suave na cena central
-    const snowCount = 240;
+    // ❄️ Neve 3D suave no cenário
     const snowGeo = new THREE.BufferGeometry();
+    const snowCount = 260;
     const snowPositions = new Float32Array(snowCount * 3);
     for (let i = 0; i < snowCount; i++) {
-      snowPositions[i * 3] = (Math.random() - 0.5) * 20;
-      snowPositions[i * 3 + 1] = (Math.random() - 0.5) * 12 + 2;
-      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 12;
+      snowPositions[i * 3] = (Math.random() - 0.5) * 14;
+      snowPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 10;
     }
     snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
-    const snowMesh = new THREE.Points(
+    const snowPoints = new THREE.Points(
       snowGeo,
-      new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.85 })
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.085, transparent: true, opacity: 0.9 })
     );
-    scene.add(snowMesh);
+    snowPoints.visible = neveAtiva;
+    scene.add(snowPoints);
+    snowFieldRef.current = snowPoints;
 
-    // 🐕⚽🏀🥅 Cachorro Robótico de Natal + Bolas + Travinha
+    // 🛷 Trenó de Natal 3D sobrevoando
+    const sleighMesh = criarTrenoNatal3D();
+    sleighMesh.scale.set(0.55, 0.55, 0.55);
+    sleighMesh.position.set(-4.5, 2.1, -1.8);
+    scene.add(sleighMesh);
+    sleighRef.current = sleighMesh;
+
+    // 🐕⚽🏀 Cachorro Robótico de Natal + Bolas + Travinha 3D
     const dogObj = criarCachorroRoboticoNatal3D();
-    dogObj.rootGroup.position.set(-2.5, -1.85, 2.2);
-    dogObj.rootGroup.scale.set(0.85, 0.85, 0.85);
+    dogObj.rootGroup.scale.set(0.75, 0.75, 0.75);
+    dogObj.rootGroup.position.set(-2.3, -1.15, 0.5);
     scene.add(dogObj.rootGroup);
-    dogObjRef.current = dogObj;
+    dogRef.current = dogObj;
 
-    // 🐱🎄 Gato Robótico de Natal
+    // 🐱🎄 Gato Robótico de Natal ("VEGATOCNYX-CAT") 3D
     const catObj = criarGatoRoboticoNatal3D();
-    catObj.catGroup.position.set(2.5, -1.85, 2.2);
-    catObj.catGroup.scale.set(0.9, 0.9, 0.9);
+    catObj.catGroup.scale.set(0.75, 0.75, 0.75);
+    catObj.catGroup.position.set(2.3, -1.15, 0.5);
     scene.add(catObj.catGroup);
-    catObjRef.current = catObj;
+    catRef.current = catObj;
 
-    // 🛷🎄 Trenó de Natal sobrevoando em órbita festiva
-    const sleighObj = criarTrenoNatal3D();
-    sleighObj.position.set(0, 3.3, 0);
-    sleighObj.scale.set(0.85, 0.85, 0.85);
-    scene.add(sleighObj);
-    sleighObjRef.current = sleighObj;
+    // 🌟✝️ Presépio Religioso de Natal 3D (Maria, José, Anjos, Animais & Feliz Natal)
+    const nativityObj = criarPresépioReligioso3D();
+    nativityObj.nativityGroup.scale.set(0.45, 0.45, 0.45);
+    nativityObj.nativityGroup.position.set(0, 1.35, -2.5);
+    scene.add(nativityObj.nativityGroup);
+    nativityRef.current = nativityObj;
 
-    // 1. ROBOTOC 3D (Esquerda - Papai Noel)
-    const robot1Parts = criarModeloRobotocEspetacular3D(true);
-    const robot1 = robot1Parts.robotGroup;
-    robot1.position.set(-4.3, -0.35, 0);
-    robot1.scale.set(1.25, 1.25, 1.25);
-    scene.add(robot1);
-    robot1Ref.current = robot1;
-
-    // 2. VEGATOCNYX 3D (Direita - Mamãe Noel)
-    const robot2Parts = criarModeloVegatocnyxEspetacular3D(true);
-    const robot2 = robot2Parts.robotGroup;
-    robot2.position.set(4.3, -0.35, 0);
-    robot2.scale.set(1.25, 1.25, 1.25);
-    scene.add(robot2);
-    robot2Ref.current = robot2;
-
-    // 3. GLOBO 3D INTERATIVO AO CENTRO (TERRA + SISTEMA SOLAR + DISCO VOADOR + ETs + SATÉLITES)
-    const earthGroup = new THREE.Group();
-    earthGroup.position.set(0, 0.4, 0);
-
-    const isHolo = modoVisualizacao === 'holograma';
-    const isWire = modoVisualizacao === 'wireframe';
-
-    const earthGeo = new THREE.SphereGeometry(2.1, 48, 48);
-    const earthMat = new THREE.MeshPhysicalMaterial({
-      color: isHolo ? 0x00f0ff : (isWire ? 0x38bdf8 : 0x0ea5e9),
-      wireframe: isWire || isHolo,
-      roughness: 0.4,
-      metalness: 0.1,
-      clearcoat: 0.4,
-      transparent: isHolo,
-      opacity: isHolo ? 0.65 : 1.0
-    });
-    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-    earthGroup.add(earthMesh);
-
-    const contMat = new THREE.MeshStandardMaterial({
-      color: isHolo ? 0x00f0ff : 0x15803d,
-      roughness: 0.8,
-      transparent: isHolo,
-      opacity: isHolo ? 0.45 : 0.9
-    });
-    const cont1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.2), contMat);
-    cont1.position.set(0.6, 0.5, 2.02);
-    cont1.lookAt(0, 0, 0);
-    const cont2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.2), contMat);
-    cont2.position.set(-0.7, -0.4, 2.02);
-    cont2.lookAt(0, 0, 0);
-    earthGroup.add(cont1, cont2);
-
-    const atmoGeo = new THREE.SphereGeometry(2.18, 32, 32);
-    const atmoMat = new THREE.MeshBasicMaterial({
-      color: isHolo ? 0x00ffcc : 0x38bdf8,
-      transparent: true,
-      opacity: 0.14,
-      wireframe: true
-    });
-    const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
-    earthGroup.add(atmoMesh);
-
-    const sunGroup = new THREE.Group();
-    const sunMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.55, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-    );
-    const sunGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.72, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.35, wireframe: true })
-    );
-    sunGroup.add(sunMesh, sunGlow);
-    sunGroup.position.set(-5.5, 2.8, -3.5);
-    scene.add(sunGroup);
-
-    const planetasConfig = [
-      { nome: 'Mercúrio', raio: 0.12, cor: 0x94a3b8, dist: 3.1, vel: 1.5, inclinacao: 0.1 },
-      { nome: 'Vênus', raio: 0.18, cor: 0xfbbf24, dist: 3.7, vel: 1.1, inclinacao: -0.15 },
-      { nome: 'Marte', raio: 0.16, cor: 0xef4444, dist: 4.3, vel: 0.85, inclinacao: 0.2 },
-      { nome: 'Júpiter', raio: 0.32, cor: 0xf97316, dist: 5.1, vel: 0.5, inclinacao: 0.08 },
-      { nome: 'Saturno', raio: 0.26, cor: 0xfde047, dist: 5.9, vel: 0.35, inclinacao: -0.18, anel: true }
-    ];
-
-    const planetasMeshes = planetasConfig.map((cfg) => {
-      const pPivot = new THREE.Group();
-      pPivot.rotation.z = cfg.inclinacao;
-      const pMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(cfg.raio, 20, 20),
-        new THREE.MeshStandardMaterial({ color: cfg.cor, roughness: 0.5 })
-      );
-      pMesh.position.set(cfg.dist, 0, 0);
-      pPivot.add(pMesh);
-
-      if (cfg.anel) {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(cfg.raio * 1.35, cfg.raio * 2.1, 32),
-          new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
-        );
-        ring.rotation.x = Math.PI / 2.3;
-        pMesh.add(ring);
-      }
-
-      const orbitLine = new THREE.Mesh(
-        new THREE.RingGeometry(cfg.dist - 0.015, cfg.dist + 0.015, 64),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.18 })
-      );
-      orbitLine.rotation.x = Math.PI / 2;
-      pPivot.add(orbitLine);
-
-      earthGroup.add(pPivot);
-      return { pivot: pPivot, vel: cfg.vel };
-    });
-
-    const ufoGroup = new THREE.Group();
-    const ufoSaucer = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.38, 0.11, 24),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.15 })
-    );
-    const ufoGlass = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-      new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.6, transparent: true, opacity: 0.75 })
-    );
-    ufoGlass.position.y = 0.04;
-    const ufoBeam = new THREE.Mesh(
-      new THREE.ConeGeometry(0.28, 0.55, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
-    );
-    ufoBeam.position.y = -0.32;
-    ufoGroup.add(ufoSaucer, ufoGlass, ufoBeam);
-    ufoGroup.position.set(2.9, 1.5, 1.4);
-    earthGroup.add(ufoGroup);
-    ufoRef.current = ufoGroup;
-
-    const aliensList = [];
-    const alienCores = [0x4ade80, 0xc084fc, 0x38bdf8];
-    alienCores.forEach((corAlien, idx) => {
-      const aGroup = new THREE.Group();
-      const aHead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 16, 16),
-        new THREE.MeshStandardMaterial({ color: corAlien, emissive: corAlien, emissiveIntensity: 0.35 })
-      );
-      aHead.scale.set(1.15, 0.9, 0.95);
-      const aBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.08, 0.14, 12),
-        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
-      );
-      aBody.position.y = -0.13;
-      const aEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), new THREE.MeshBasicMaterial({ color: 0x020617 }));
-      aEyeL.position.set(-0.045, 0.01, 0.095);
-      const aEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), new THREE.MeshBasicMaterial({ color: 0x020617 }));
-      aEyeR.position.set(0.045, 0.01, 0.095);
-      aGroup.add(aHead, aBody, aEyeL, aEyeR);
-
-      const ang = idx * 2.1;
-      aGroup.position.set(Math.cos(ang) * 2.65, -0.35 + idx * 0.35, Math.sin(ang) * 2.65);
-      earthGroup.add(aGroup);
-      aliensList.push({ mesh: aGroup, angle: ang, radius: 2.65, speed: 0.7 + idx * 0.2, yBase: -0.35 + idx * 0.35 });
-    });
-    aliensRef.current = aliensList;
-
-    const satList = [];
-    for (let s = 0; s < 4; s++) {
-      const satGroup = new THREE.Group();
-      const satBody = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 0.08, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.2 })
-      );
-      const panelMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.4 });
-      const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.09), panelMat);
-      panelL.position.x = -0.2;
-      const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.09), panelMat);
-      panelR.position.x = 0.2;
-      satGroup.add(satBody, panelL, panelR);
-
-      const satPivot = new THREE.Group();
-      satPivot.rotation.set(s * 0.65, s * 0.5, s * 0.35);
-      satGroup.position.set(2.45, 0, 0);
-      satPivot.add(satGroup);
-      earthGroup.add(satPivot);
-      satList.push({ pivot: satPivot, speed: 0.9 + s * 0.25 });
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 1500;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 100;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 100;
     }
-    satellitesRef.current = satList;
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x0284c7, size: 0.15 }));
+    starField.visible = (mapaAtivo === 'espacial');
+    scene.add(starField);
+    starFieldRef.current = starField;
 
-    const pontosEstacoes = [];
-    locaisEmanuelOS
-      .filter(loc => filtroCategoria === 'todos' || loc.categoria.includes(filtroCategoria))
-      .forEach((loc) => {
-        const phi = (90 - loc.lat) * (Math.PI / 180);
-        const theta = (loc.lng + 180) * (Math.PI / 180);
-        const radius = 2.15;
+    let earthMesh;
+    let planets = [];
 
-        const x = -(radius * Math.sin(phi) * Math.cos(theta));
-        const z = (radius * Math.sin(phi) * Math.sin(theta));
-        const y = (radius * Math.cos(phi));
+    if (mapaAtivo === 'espacial' && tipoEspaco3D === 'sistemasolar') {
+      const sun = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 32, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      scene.add(sun);
+      planets.push({ mesh: sun, radius: 0, speed: 0, angle: 0 });
 
-        const posVector = new THREE.Vector3(x, y, z);
-        pontosEstacoes.push({ pos: posVector, data: loc });
+      const configs = [
+        { name: 'Mercúrio', r: 3.5, sz: 0.25, col: 0x94a3b8, spd: 0.03 },
+        { name: 'Vênus', r: 5.0, sz: 0.45, col: 0xfde047, spd: 0.02 },
+        { name: 'Terra', r: 7.0, sz: 0.55, col: 0x38bdf8, spd: 0.015 },
+        { name: 'Marte', r: 9.0, sz: 0.35, col: 0xef4444, spd: 0.012 },
+        { name: 'Júpiter', r: 12.5, sz: 1.3, col: 0xd97706, spd: 0.008 },
+        { name: 'Saturno', r: 16.0, sz: 1.05, col: 0xfacc15, spd: 0.005, hasRings: true }
+      ];
 
-        const pinMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.08, 16, 16),
-          new THREE.MeshBasicMaterial({ color: loc.cor })
+      configs.forEach((cfg) => {
+        const pGroup = new THREE.Group();
+        const pMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(cfg.sz, 24, 24),
+          new THREE.MeshStandardMaterial({ color: cfg.col, roughness: 0.5 })
         );
-        pinMesh.position.copy(posVector);
-        pinMesh.userData = { estacaoData: loc };
-        earthGroup.add(pinMesh);
+        pGroup.add(pMesh);
+
+        if (cfg.hasRings) {
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(cfg.sz * 1.4, cfg.sz * 2.2, 32),
+            new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide })
+          );
+          ring.rotation.x = Math.PI / 2.2;
+          pGroup.add(ring);
+        }
+
+        const orbitGeo = new THREE.RingGeometry(cfg.r - 0.02, cfg.r + 0.02, 64);
+        const orbitMesh = new THREE.Mesh(orbitGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.3 }));
+        orbitMesh.rotation.x = Math.PI / 2;
+        scene.add(orbitMesh);
+
+        pGroup.position.set(cfg.r, 0, 0);
+        scene.add(pGroup);
+        planets.push({ mesh: pGroup, radius: cfg.r, speed: cfg.spd, angle: Math.random() * Math.PI * 2 });
+      });
+      planetsRef.current = planets;
+
+      const ufoGroup = new THREE.Group();
+      const ufoHull = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.8, 0.25, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.8, roughness: 0.2 }));
+      const ufoDome = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.7 }));
+      ufoDome.position.y = 0.1;
+      ufoGroup.add(ufoHull, ufoDome);
+      ufoGroup.position.set(-4.5, 2.5, 1);
+      scene.add(ufoGroup);
+      ufoRef.current = ufoGroup;
+
+      const alienPositions = [[-2.5, -1.5, 2], [2.5, -1.5, 2], [0, -1.8, 3]];
+      alienRefs.current = [];
+      alienPositions.forEach((pos) => {
+        const aGroup = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4 }));
+        head.position.y = 0.4;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.4, 12), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+        body.position.y = 0.1;
+        aGroup.add(head, body);
+        aGroup.position.set(...pos);
+        scene.add(aGroup);
+        alienRefs.current.push(aGroup);
       });
 
-    if (rotasAtivas && pontosEstacoes.length >= 2) {
-      for (let i = 0; i < pontosEstacoes.length; i++) {
-        const p1 = pontosEstacoes[i].pos;
-        const p2 = pontosEstacoes[(i + 1) % pontosEstacoes.length].pos;
+      const satGroup = new THREE.Group();
+      const satBody = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.5), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9 }));
+      const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.02, 0.25), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.8 }));
+      panelL.position.x = -0.55;
+      const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.02, 0.25), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.8 }));
+      panelR.position.x = 0.55;
+      satGroup.add(satBody, panelL, panelR);
+      satGroup.position.set(5, 3, -1);
+      scene.add(satGroup);
+      satelliteRef.current = satGroup;
 
-        const midPoint = p1.clone().add(p2).multiplyScalar(0.5);
-        midPoint.normalize().multiplyScalar(2.65);
+    } else {
+      const earthGeo = new THREE.SphereGeometry(1.75, 48, 48);
+      const earthMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        emissive: 0x1e3a8a,
+        emissiveIntensity: 0.15,
+        roughness: 0.4,
+        metalness: 0.2
+      });
+      earthMesh = new THREE.Mesh(earthGeo, earthMat);
+      earthMesh.position.set(0, -0.35, -0.8);
 
-        const curve = new THREE.QuadraticBezierCurve3(p1, midPoint, p2);
-        const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.012, 8, false);
-        const tubeMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 });
-        const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-        earthGroup.add(tubeMesh);
-      }
+      const gridGeo = new THREE.SphereGeometry(1.76, 24, 24);
+      const gridMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.25 });
+      earthMesh.add(new THREE.Mesh(gridGeo, gridMat));
+
+      const ringGeo = new THREE.TorusGeometry(2.25, 0.015, 16, 100);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.5 });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = Math.PI / 2.3;
+      earthMesh.add(ringMesh);
+
+      scene.add(earthMesh);
+      earthRef.current = earthMesh;
     }
 
-    scene.add(earthGroup);
-    earthGroupRef.current = earthGroup;
+    const robotParts = criarModeloRobotocEspetacular3D(true);
+    const robotGroup = robotParts.robotGroup;
+    robotGroup.scale.set(0.88, 0.88, 0.88);
+    robotGroup.position.set(-1.35, -0.35, 0.8);
+    robotGroup.rotation.y = 0.25;
+    scene.add(robotGroup);
+    robotRef.current = robotGroup;
 
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
+    const vegatocParts = criarModeloVegatocnyxEspetacular3D(true);
+    const vegatocGroup = vegatocParts.robotGroup;
+    vegatocGroup.scale.set(0.88, 0.88, 0.88);
+    vegatocGroup.position.set(1.35, -0.35, 0.8);
+    vegatocGroup.rotation.y = -0.25;
+    scene.add(vegatocGroup);
+    vegatocRef.current = vegatocGroup;
 
-    const handleMouseDown = (e) => {
-      isDragging = true;
-      previousMousePosition = { x: e.clientX, y: e.clientY };
-
-      if (!mountRef.current) return;
-      const rect = mountRef.current.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      raycaster.setFromCamera(pointer, camera);
-      const intersects = raycaster.intersectObjects(earthGroup.children, true);
-      if (intersects.length > 0) {
-        for (let hit of intersects) {
-          if (hit.object.userData && hit.object.userData.estacaoData) {
-            setEstacaoSelecionada(hit.object.userData.estacaoData);
-            break;
-          }
-        }
-      }
-    };
-
-    const handleMouseMove = (e) => {
-      if (!isDragging || !earthGroupRef.current) return;
-      const deltaMove = { x: e.clientX - previousMousePosition.x, y: e.clientY - previousMousePosition.y };
-      earthGroupRef.current.rotation.y += deltaMove.x * 0.008;
-      earthGroupRef.current.rotation.x += deltaMove.y * 0.005;
-      previousMousePosition = { x: e.clientX, y: e.clientY };
-    };
-
-    const handleMouseUp = () => { isDragging = false; };
-
-    const domEl = mountRef.current;
-    domEl.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    let animationFrameId;
+    let animationId;
     const clock = new THREE.Clock();
 
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      animationId = requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
 
-      if (robot1Ref.current) {
-        robot1Ref.current.position.y = -0.35 + Math.sin(t * 2.5) * 0.08;
-        robot1Ref.current.rotation.y = Math.sin(t * 1.2) * 0.25;
-      }
-
-      if (robot2Ref.current) {
-        robot2Ref.current.position.y = -0.35 + Math.cos(t * 2.5) * 0.08;
-        robot2Ref.current.rotation.y = Math.cos(t * 1.2) * 0.25;
-      }
-
-      if (earthGroupRef.current && !isDragging) {
-        earthGroupRef.current.rotation.y += 0.004;
-      }
-
-      planetasMeshes.forEach((p) => {
-        p.pivot.rotation.y += 0.006 * p.vel;
-      });
-
-      if (ufoRef.current) {
-        ufoRef.current.position.y = 1.5 + Math.sin(t * 2.2) * 0.16;
-        ufoRef.current.rotation.y += 0.025;
-      }
-
-      aliensRef.current.forEach((a) => {
-        const angAtual = a.angle + t * 0.35 * a.speed;
-        a.mesh.position.x = Math.cos(angAtual) * a.radius;
-        a.mesh.position.z = Math.sin(angAtual) * a.radius;
-        a.mesh.position.y = a.yBase + Math.sin(t * 3.0 + a.angle) * 0.08;
-        a.mesh.lookAt(0, a.mesh.position.y, 0);
-      });
-
-      satellitesRef.current.forEach((s) => {
-        s.pivot.rotation.y += 0.012 * s.speed;
-      });
-
-      if (dogObjRef.current) {
-        dogObjRef.current.dogGroup.position.y = Math.abs(Math.sin(t * 4.2)) * 0.12;
-        dogObjRef.current.tail.rotation.z = Math.sin(t * 9.0) * 0.35;
-        dogObjRef.current.soccerBall.position.y = 0.15 + Math.abs(Math.sin(t * 3.5)) * 0.28;
-        dogObjRef.current.soccerBall.rotation.x += 0.04;
-        dogObjRef.current.soccerBall.rotation.z += 0.03;
-        dogObjRef.current.basketBall.position.y = 0.22 + Math.abs(Math.cos(t * 2.8)) * 0.42;
-        dogObjRef.current.basketBall.rotation.y += 0.03;
-      }
-
-      if (catObjRef.current) {
-        catObjRef.current.catGroup.position.y = -1.85 + Math.sin(t * 2.4) * 0.07;
-        catObjRef.current.tail.rotation.z = Math.cos(t * 4.5) * 0.25;
-      }
-
-      if (sleighObjRef.current) {
-        sleighObjRef.current.position.x = Math.cos(t * 0.65) * 5.2;
-        sleighObjRef.current.position.z = Math.sin(t * 0.65) * 3.2;
-        sleighObjRef.current.position.y = 3.25 + Math.sin(t * 2.0) * 0.18;
-        sleighObjRef.current.rotation.y = -t * 0.65 + Math.PI / 2;
-      }
-
-      const sArr = snowGeo.attributes.position.array;
-      for (let i = 0; i < snowCount; i++) {
-        sArr[i * 3 + 1] -= 0.022;
-        sArr[i * 3] += Math.sin(t + i) * 0.006;
-        if (sArr[i * 3 + 1] < -5.5) {
-          sArr[i * 3 + 1] = 6.5;
+      if (snowFieldRef.current) {
+        snowFieldRef.current.visible = neveAtiva;
+        if (neveAtiva) {
+          const posArr = snowFieldRef.current.geometry.attributes.position.array;
+          for (let i = 0; i < snowCount; i++) {
+            posArr[i * 3 + 1] -= 0.022;
+            posArr[i * 3] += Math.sin(elapsedTime + i) * 0.005;
+            if (posArr[i * 3 + 1] < -5) {
+              posArr[i * 3 + 1] = 5;
+            }
+          }
+          snowFieldRef.current.geometry.attributes.position.needsUpdate = true;
         }
       }
-      snowGeo.attributes.position.needsUpdate = true;
+
+      if (sleighRef.current) {
+        const sx = ((elapsedTime * 0.75) % 10) - 5;
+        sleighRef.current.position.set(sx, 2.05 + Math.sin(elapsedTime * 2.2) * 0.16, -1.8);
+        sleighRef.current.rotation.z = Math.sin(elapsedTime * 2.2) * 0.06;
+      }
+
+      if (dogRef.current) {
+        dogRef.current.tail.rotation.z = Math.sin(elapsedTime * 11) * 0.45;
+        dogRef.current.soccerBall.position.y = 0.15 + Math.abs(Math.sin(elapsedTime * 3.5)) * 0.25;
+        dogRef.current.soccerBall.rotation.y += 0.04;
+        dogRef.current.basketBall.position.y = 0.22 + Math.abs(Math.cos(elapsedTime * 2.8)) * 0.35;
+        dogRef.current.basketBall.rotation.x += 0.03;
+      }
+
+      if (catRef.current) {
+        catRef.current.tail.rotation.z = Math.cos(elapsedTime * 7.5) * 0.38;
+        catRef.current.catGroup.position.y = -1.15 + Math.abs(Math.sin(elapsedTime * 2.4)) * 0.06;
+      }
+
+      if (nativityRef.current) {
+        nativityRef.current.starGroup.rotation.z = Math.sin(elapsedTime * 1.4) * 0.12;
+        nativityRef.current.angelLeft.wingL.rotation.y = Math.sin(elapsedTime * 4.5) * 0.25;
+        nativityRef.current.angelRight.wingR.rotation.y = -Math.sin(elapsedTime * 4.5) * 0.25;
+      }
+
+      if (earthRef.current) {
+        earthRef.current.rotation.y += 0.003;
+      }
+
+      if (planetsRef.current.length > 0 && animacoesEspacoAtivas) {
+        planetsRef.current.forEach((p) => {
+          if (p.radius > 0) {
+            p.angle += p.speed;
+            p.mesh.position.x = Math.cos(p.angle) * p.radius;
+            p.mesh.position.z = Math.sin(p.angle) * p.radius;
+          }
+        });
+      }
+
+      if (ufoRef.current && animacoesEspacoAtivas) {
+        ufoRef.current.position.x = Math.sin(elapsedTime * 0.8) * 5;
+        ufoRef.current.position.y = 2.5 + Math.cos(elapsedTime * 1.2) * 0.5;
+        ufoRef.current.rotation.y += 0.02;
+      }
+
+      if (alienRefs.current.length > 0 && animacoesEspacoAtivas) {
+        alienRefs.current.forEach((alien, idx) => {
+          alien.position.y = -1.6 + Math.sin(elapsedTime * 2 + idx) * 0.15;
+          alien.rotation.y = Math.sin(elapsedTime + idx) * 0.3;
+        });
+      }
+
+      if (satelliteRef.current && animacoesEspacoAtivas) {
+        satelliteRef.current.position.x = Math.cos(elapsedTime * 0.6) * 6;
+        satelliteRef.current.position.z = Math.sin(elapsedTime * 0.6) * 6;
+        satelliteRef.current.lookAt(0, 0, 0);
+      }
+
+      if (robotRef.current) {
+        robotRef.current.position.y = -0.35 + Math.sin(elapsedTime * 2.5) * 0.06;
+        if (robotParts.leftElbowGroup) {
+          robotParts.leftElbowGroup.rotation.z = 1.65 + Math.sin(elapsedTime * 3.0) * 0.15;
+        }
+      }
+
+      if (vegatocRef.current) {
+        vegatocRef.current.position.y = -0.35 + Math.cos(elapsedTime * 2.5) * 0.06;
+        if (vegatocParts.leftElbowGroup) {
+          vegatocParts.leftElbowGroup.rotation.z = 1.65 + Math.cos(elapsedTime * 3.0) * 0.15;
+        }
+      }
 
       renderer.render(scene, camera);
     };
+
     animate();
 
+    const mountNode = mountRef.current;
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      if (domEl) {
-        domEl.removeEventListener('mousedown', handleMouseDown);
-        domEl.removeChild(renderer.domElement);
+      cancelAnimationFrame(animationId);
+      if (mountNode && renderer.domElement && mountNode.contains(renderer.domElement)) {
+        mountNode.removeChild(renderer.domElement);
       }
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      renderer.dispose();
     };
-  }, [bloqueado, modoVisualizacao, rotasAtivas, filtroCategoria, locaisEmanuelOS]);
+  }, [unlocked, mapaAtivo, tipoEspaco3D, animacoesEspacoAtivas, neveAtiva]);
 
-  const handleEnviarComando = async (textoEnviado) => {
-    const comando = textoEnviado || input;
-    if (!comando.trim()) return;
-
-    setMessages(prev => [...prev, { sender: 'usuario', text: comando }]);
-    addLog(`[COMANDO] ${comando}`);
-    setInput('');
-
-    let respostaTexto = "";
-    try {
-      if (coreAssistant && typeof coreAssistant.process === 'function') {
-        respostaTexto = await coreAssistant.process(comando);
-      }
-    } catch (err) {
-      respostaTexto = null;
-    }
-
-    if (!respostaTexto) {
-      if (comando.toLowerCase().includes("status")) {
-        respostaTexto = "✅ Núcleo Emanuel.OS v7.0 operando em 99.9% de estabilidade. Todos os 15 mapas e o motor Gemini AGI estão sincronizados.";
-      } else if (comando.toLowerCase().includes("satélite") || comando.toLowerCase().includes("rotas")) {
-        respostaTexto = "🛰️ Rede global de satélites e rotas AES-256 ativa. Clique em qualquer ponto luminoso no globo 3D para inspecionar o nó.";
-      } else if (comando.toLowerCase().includes("segurança") || comando.toLowerCase().includes("quântica")) {
-        respostaTexto = "🛡️ Protocolo de Segurança de 7 Camadas ativo. Criptografia quântica e firewall neural funcionando sem falhas.";
-      } else {
-        respostaTexto = `[G-AGI Response] Processando "${comando}" no ambiente Emanuel.OS v7.0.`;
-      }
-    }
-
-    setMessages(prev => [...prev, { sender: 'ia', text: respostaTexto }]);
+  const handleOpenExternalModule = (routeName) => {
+    addLog(`[NAVIGATION] Redirecionando para /${routeName}...`);
+    if (typeof window !== 'undefined') window.open(`/${routeName}`, '_blank');
   };
 
-  if (bloqueado) {
+  if (!unlocked) {
     return (
-      <div style={{
-        position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-        backgroundColor: '#f8fafc', backgroundImage: 'radial-gradient(circle at 50% 50%, #e0f2fe, #f8fafc)',
-        color: '#0f172a', fontFamily: 'sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '20px', boxSizing: 'border-box', zIndex: 999
-      }}>
-        <div style={{
-          maxWidth: '430px', width: '100%', backgroundColor: 'rgba(255, 255, 255, 0.85)',
-          backdropFilter: 'blur(24px) saturate(160%)', border: '2px solid #0284c7', borderRadius: '20px',
-          padding: '25px', boxShadow: '0 10px 40px rgba(2, 132, 199, 0.15), inset 0 1px 0 rgba(255,255,255,0.7)', textAlign: 'center'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
-            <span style={{ fontSize: '9px', backgroundColor: '#fef9c3', color: '#a16207', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', border: '1px solid #fde047' }}>
-              🧪 MODO TESTE BETA ATIVO
-            </span>
-            <button
-              onClick={() => { setBloqueado(false); addLog("[MODO TESTE BETA] Acesso rápido liberado sem senha."); }}
-              style={{ padding: '4px 10px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}
-            >
-              ⚡ Entrar Rápido (Beta)
-            </button>
-          </div>
+      <div style={{ minHeight: '100vh', width: '100vw', background: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #f0f9ff 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', boxSizing: 'border-box', fontFamily: 'sans-serif', color: '#0f172a' }}>
+        <Head><title>Emanuel.OS v7.0 - Segurança em 7 Fases</title></Head>
+        <div style={{ maxWidth: '450px', width: '100%', backgroundColor: 'rgba(255, 255, 255, 0.85)', border: '2px solid #00f0ff', borderRadius: '20px', padding: '24px', boxShadow: '0 0 30px rgba(0, 240, 255, 0.2), inset 0 1px 0 rgba(255,255,255,0.75)', backdropFilter: 'blur(24px) saturate(160%)' }}>
+          <h2 style={{ color: '#0284c7', fontSize: '18px', margin: '0 0 4px 0', textAlign: 'center', fontWeight: '900' }}>🔐 Emanuel.OS v7.0</h2>
+          <p style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', margin: '0 0 16px 0' }}>Autenticação de Segurança em 7 Camadas (Fase {step} de 7)</p>
 
-          <h2 style={{ color: '#0284c7', margin: '0 0 8px 0', fontSize: '20px', fontWeight: '900' }}>
-            🔐 EMANUEL.OS v7.0
-          </h2>
-          <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 14px 0' }}>
-            Camada de Segurança de 7 Fases ou Login Facial Beta
-          </p>
+          <button onClick={handleFaceLogin} style={{ width: '100%', padding: '10px', marginBottom: '12px', backgroundColor: '#a855f7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer', boxShadow: '0 4px 10px rgba(168,85,247,0.3)' }}>
+            👤 Login Facial (Beta) - Acesso Direto
+          </button>
 
-          <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
-            <button
-              type="button"
-              onClick={() => setLoginFacialAtivo(!loginFacialAtivo)}
-              style={{
-                flex: 1, padding: '8px', borderRadius: '8px',
-                border: '1px solid #0284c7',
-                backgroundColor: loginFacialAtivo ? '#0284c7' : '#f0f9ff',
-                color: loginFacialAtivo ? '#fff' : '#0284c7',
-                fontSize: '10px', fontWeight: 'bold', cursor: 'pointer'
-              }}
-            >
-              {loginFacialAtivo ? '📷 Parar Câmera Facial' : '👤 Login Facial (Beta)'}
-            </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0 8px' }}>
-              <span style={{ fontSize: '9px', color: '#64748b', fontWeight: 'bold' }}>⏱️</span>
-              <input
-                type="number"
-                min={1}
-                max={240}
-                value={tempoSessaoMinutos}
-                onChange={(e) => setTempoSessaoMinutos(Number(e.target.value) || 30)}
-                title="Duração da sessão em minutos (padrão: 30 min)"
-                style={{ width: '42px', border: 'none', background: 'transparent', fontSize: '10px', fontWeight: 'bold', color: '#0284c7', outline: 'none' }}
-              />
-              <span style={{ fontSize: '8.5px', color: '#64748b' }}>min</span>
-            </div>
-          </div>
-
-          {loginFacialAtivo && (
-            <div style={{ marginBottom: '14px', backgroundColor: '#0f172a', borderRadius: '12px', padding: '10px', border: '1px solid #00f0ff' }}>
-              <video ref={videoLoginRef} autoPlay playsInline muted style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px' }} />
-              <div style={{ fontSize: '10px', color: '#38bdf8', marginTop: '6px', fontWeight: 'bold' }}>{statusFacial}</div>
+          {step === 1 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>1. Chave Tripla:</label>
+              <input type="text" value={userInput} onChange={(e) => setUserInput(e.target.value)} placeholder="emanuel" style={{ width: '100%', padding: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', marginBottom: '12px', boxSizing: 'border-box' }} />
             </div>
           )}
 
-          <div style={{ marginBottom: '15px' }}>
-            <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>
-              FASE {etapaSeguranca} DE 7
-            </span>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '4px' }}>
-              {[1,2,3,4,5,6,7].map(s => (
-                <div key={s} style={{ flex: 1, height: '6px', borderRadius: '3px', backgroundColor: s <= etapaSeguranca ? '#0284c7' : '#e2e8f0' }} />
-              ))}
+          {step === 2 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>2. Telefone Autorizado:</label>
+              <input type="text" value={phoneInput} onChange={(e) => setPhoneInput(e.target.value)} placeholder="981493989" style={{ width: '100%', padding: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', marginBottom: '8px', boxSizing: 'border-box' }} />
+              <button onClick={() => setPhoneStepVerified(true)} style={{ width: '100%', padding: '8px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 'bold', marginBottom: '12px', cursor: 'pointer' }}>
+                {phoneStepVerified ? '✓ Telefone Confirmado' : 'Confirmar Telefone'}
+              </button>
             </div>
-          </div>
+          )}
 
-          <form onSubmit={handleAvancarSeguranca} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {etapaSeguranca === 1 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>1. Chave Tripla (111, 222 ou 333):</label>
-                <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                  {['111', '222', '333'].map(k => (
-                    <button type="button" key={k} onClick={() => setEtapaSeguranca(2)} style={{ flex: 1, padding: '8px', background: '#f0f9ff', border: '1px solid #0284c7', borderRadius: '8px', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer' }}>{k}</button>
-                  ))}
-                </div>
+          {step === 3 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>3. PIN Mestre:</label>
+              <input type="password" value={userInput} onChange={(e) => setUserInput(e.target.value)} placeholder="2030" style={{ width: '100%', padding: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', marginBottom: '12px', boxSizing: 'border-box' }} />
+            </div>
+          )}
+
+          {step === 4 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>4. E-mail Autorizado:</label>
+              <input type="email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} placeholder="leeheroi123@gmail.com" style={{ width: '100%', padding: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', marginBottom: '8px', boxSizing: 'border-box' }} />
+              <button onClick={() => setEmailStepVerified(true)} style={{ width: '100%', padding: '8px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 'bold', marginBottom: '12px', cursor: 'pointer' }}>
+                {emailStepVerified ? '✓ E-mail Confirmado' : 'Confirmar E-mail'}
+              </button>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '6px' }}>5. Palavra-Chave Mestre:</label>
+              <input type="password" value={userInput} onChange={(e) => setUserInput(e.target.value)} placeholder="agisystem" style={{ width: '100%', padding: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', marginBottom: '12px', boxSizing: 'border-box' }} />
+            </div>
+          )}
+
+          {step === 6 && (
+            <div>
+              <label style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '8px' }}>6. Sequência Ticons gevaGifs (Robô → Foguete → Raio):</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '12px' }}>
+                {ticonsList.map(t => {
+                  const sel = selectedTicons.includes(t.id);
+                  return (
+                    <button key={t.id} onClick={() => handleSelectTicon(t.id)} style={{ padding: '10px', backgroundColor: sel ? '#0284c7' : '#f0f9ff', border: '1px solid #38bdf8', borderRadius: '8px', color: sel ? '#fff' : '#0284c7', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', fontWeight: 'bold' }}>
+                      <span style={{ fontSize: '18px' }}>{t.emoji}</span>
+                      <span style={{ fontSize: '9px' }}>{t.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
+          )}
 
-            {etapaSeguranca === 2 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>2. Telefone Autorizado:</label>
-                <input type="text" value={telefoneDigitado} onChange={(e) => setTelefoneDigitado(e.target.value)} placeholder="Ex: 88981493989" style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }} />
-              </div>
-            )}
+          {step === 7 && (
+            <div style={{ textAlign: 'center', padding: '10px', backgroundColor: '#f0f9ff', borderRadius: '10px', marginBottom: '12px', border: '1px solid #bae6fd' }}>
+              <p style={{ fontSize: '11px', color: '#0284c7', margin: '0 0 10px 0' }}>7. QR Code de Confirmação Neural:</p>
+              <QRCodeSVG value="Emanuel.OS-v7.0-Authenticated" size={110} bgColor="#ffffff" fgColor="#0284c7" style={{ margin: '0 auto' }} />
+            </div>
+          )}
 
-            {etapaSeguranca === 3 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>3. PIN Mestre (1234):</label>
-                <input type="password" value={pinDigitado} onChange={(e) => setPinDigitado(e.target.value)} placeholder="Digite 1234" style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }} />
-              </div>
-            )}
-
-            {etapaSeguranca === 4 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>4. E-mail Autorizado:</label>
-                <input type="email" value={emailDigitado} onChange={(e) => setEmailDigitado(e.target.value)} placeholder="emanuel@gmail.com" style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }} />
-              </div>
-            )}
-
-            {etapaSeguranca === 5 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>5. Palavra-Chave Mestre (EMANUEL):</label>
-                <input type="text" value={chaveDigitada} onChange={(e) => setChaveDigitada(e.target.value)} placeholder="EMANUEL" style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }} />
-              </div>
-            )}
-
-            {etapaSeguranca === 6 && (
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 'bold', display: 'block', textAlign: 'left', marginBottom: '4px' }}>6. Sequência Ticons gevaGifs:</label>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', padding: '10px', background: '#f8fafc', borderRadius: '8px', fontSize: '20px' }}>
-                  <span>🛡️</span><span>⚙️</span><span>💎</span><span>🌐</span><span>⚡</span>
-                </div>
-              </div>
-            )}
-
-            {etapaSeguranca === 7 && (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 'bold' }}>7. QR Code de Confirmação:</label>
-                <QRCodeSVG value={`EMANUEL-OS-AUTH-${Date.now()}`} size={100} />
-              </div>
-            )}
-
-            <button type="submit" style={{ width: '100%', padding: '12px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
-              {etapaSeguranca < 7 ? `Avançar para Fase ${etapaSeguranca + 1} ➔` : '🚀 Desbloquear Emanuel.OS'}
-            </button>
-          </form>
+          {errorMsg && <p style={{ color: '#ef4444', fontSize: '11px', textAlign: 'center', margin: '0 0 10px 0', fontWeight: 'bold' }}>{errorMsg}</p>}
+          <button onClick={handleNextStep} style={{ width: '100%', padding: '10px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+            {step === 7 ? '🚀 Acessar Emanuel.OS' : 'Avançar Camada ➔'}
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{
-      position: 'relative', width: '100vw', minHeight: '100vh',
-      backgroundColor: '#ffffff', color: '#0f172a', fontFamily: 'sans-serif',
-      display: 'flex', flexDirection: 'column', overflowX: 'clip'
-    }}>
-      <Head>
-        <title>Emanuel.OS v7.0 - Workstation & Mapa 3D</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </Head>
+    <div style={{ minHeight: '100vh', width: '100vw', background: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #f0f9ff 100%)', color: '#0f172a', display: 'flex', flexDirection: 'column', fontFamily: 'sans-serif' }}>
+      <Head><title>Emanuel.OS v7.0 - ROBOTOC & VEGATOCNYX 3D</title></Head>
 
-      {/* 1. CABEÇALHO PRINCIPAL FIXO */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 100, width: '100%',
-        backgroundColor: 'rgba(255, 255, 255, 0.78)', backdropFilter: 'blur(22px) saturate(160%)',
-        borderBottom: '1px solid rgba(0, 240, 255, 0.35)', padding: '8px 16px',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexWrap: 'wrap', gap: '8px', boxSizing: 'border-box',
-        boxShadow: '0 4px 20px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255,255,255,0.65)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: '900', fontSize: '14px', color: '#0284c7', letterSpacing: '1px' }}>
-            EMANUEL.OS v7.0
-          </span>
-          <span style={{ fontSize: '9px', backgroundColor: '#dcfce7', color: '#16a34a', padding: '2px 7px', borderRadius: '10px', fontWeight: 'bold', border: '1px solid #86efac' }}>
-            🧪 BETA TESTE ({tempoSessaoMinutos}m)
-          </span>
-          <span style={{ fontSize: '10px', color: '#64748b' }}>📍 {localizacaoUsuario}</span>
-          <button
-            onClick={() => { setBloqueado(true); setEtapaSeguranca(1); addLog("[SEGURANÇA] Bloqueio manual ativado pela barra superior."); }}
-            style={{ padding: '4px 8px', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}
-          >
-            🔒 Bloquear
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button onClick={() => setNoiteFelizAtiva(!noiteFelizAtiva)} style={{ padding: '5px 8px', backgroundColor: noiteFelizAtiva ? '#16a34a' : '#f1f5f9', color: noiteFelizAtiva ? '#fff' : '#0f172a', border: '1px solid #16a34a', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            {noiteFelizAtiva ? '🎶 Noite Feliz: ON' : '🎵 Noite Feliz: OFF'}
-          </button>
-          <button onClick={() => setPresépioAberto(true)} style={{ padding: '5px 8px', backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            🎄 Presépio 3D
-          </button>
-          <button onClick={() => setJogoEspacial3DAberto(true)} style={{ padding: '5px 8px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            🎮 Jogo 3D
-          </button>
-          <button onClick={() => setYugiohGameAberto(true)} style={{ padding: '5px 8px', backgroundColor: '#ec4899', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            🃏 Yu-Gi-Oh! 3D
-          </button>
-          <button onClick={() => setDevPanelAberto(!devPanelAberto)} style={{ padding: '5px 8px', backgroundColor: '#f0f9ff', color: '#0284c7', border: '1px solid #00f0ff', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            💻 Dev Núcleo
-          </button>
-          <button onClick={() => setAndroidHUDAberto(!androidHUDAberto)} style={{ padding: '5px 8px', backgroundColor: '#f0f9ff', color: '#0284c7', border: '1px solid #0284c7', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            📱 Android HUD
-          </button>
-          <button onClick={() => setCreatorStudioAberto(!creatorStudioAberto)} style={{ padding: '5px 8px', backgroundColor: '#f5f3ff', color: '#7e22ce', border: '1px solid #a855f7', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            📊 Creator IA
-          </button>
-          <button onClick={() => setHoloMapAberto(!holoMapAberto)} style={{ padding: '5px 8px', backgroundColor: '#ecfeff', color: '#0e7490', border: '1px solid #00f0ff', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            🌐 HoloMap 3D
-          </button>
-          <button onClick={() => setDancaPalcoAberto(!dancaPalcoAberto)} style={{ padding: '5px 8px', backgroundColor: '#fdf2f8', color: '#be185d', border: '1px solid #ec4899', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            💃 Palco Dança
-          </button>
-          <button onClick={() => setMiniAssistantAberto(!miniAssistantAberto)} style={{ padding: '5px 8px', backgroundColor: '#00f0ff', color: '#020617', border: 'none', borderRadius: '6px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>
-            🎅 Assistente 3D
-          </button>
-        </div>
-      </header>
-
-      {/* 2. BARRA DE NAVEGAÇÃO DOS 15 MAPAS */}
-      <nav style={{
-        width: '100%', backgroundColor: 'rgba(240, 249, 255, 0.78)', backdropFilter: 'blur(18px) saturate(150%)',
-        borderBottom: '1px solid #bae6fd', padding: '8px 14px', display: 'flex', gap: '6px',
-        overflowX: 'auto', alignItems: 'center', boxSizing: 'border-box', zIndex: 90
-      }}>
-        <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: '#0284c7', whiteSpace: 'nowrap' }}>🗺️ 15 MAPAS:</span>
-        {[
-          { label: '🌍 Terrestre', href: '/mapa' },
-          { label: '🧡 Orkut', href: '/mapa-orkut' },
-          { label: '🪐 Espacial', href: '/espacial' },
-          { label: '🧬 Ressonância', href: '/mapa-ressonancia' },
-          { label: '🔬 Patologia', href: '/mapa-patologia' },
-          { label: '⚡ IA 3D', href: '/mapa-ia' },
-          { label: '🏛️ Antiguidades', href: '/mapa-antiguidades' },
-          { label: '⚛️ Quântico', href: '/mapa-quantico' },
-          { label: '🛸 Aeroespacial', href: '/mapaaeroespacial' },
-          { label: '🗳️ Eleições 2026 3D', href: '/MapaEleicoesBrasil20263D' },
-          { label: '📐 PG Matemático 3D', href: '/geometricMap3D' },
-          { label: '🌲 Agroflorestal 3D', href: '/mapaagroflorestal' },
-          { label: '🏙️ Cidades Futurísticas 3D', href: '/cidadesinteligentesfuturistico' },
-          { label: '💛 Primos 2 Esmola', href: '/projetoprimos2esmolaconjunto' },
-          { label: '🛠️ Conserto Equipamentos 3D', href: '/consertodeequipamentos' }
-        ].map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            style={{
-              padding: '5px 9px', borderRadius: '8px', backgroundColor: '#ffffff',
-              border: '1px solid #7dd3fc', color: '#0284c7', fontSize: '9.5px',
-              fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap'
-            }}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-
-      {/* 3. CENA 3D PRINCIPAL (GLOBO COM SISTEMA SOLAR + ROBOTOC & VEGATOCNYX + ANIMAIS DE NATAL) */}
-      <section style={{
-        position: 'relative', width: '100%', height: '560px',
-        background: 'radial-gradient(circle at 50% 45%, #0f172a 0%, #020617 100%)',
-        borderBottom: '2px solid #00f0ff', overflow: 'hidden'
-      }}>
-        <div ref={mountRef} style={{ width: '100%', height: '100%', cursor: 'grab' }} />
-
-        {/* Controles flutuantes do Globo 3D */}
-        <div style={{ position: 'absolute', top: '12px', left: '14px', display: 'flex', gap: '6px', flexWrap: 'wrap', zIndex: 20 }}>
-          {['realista', 'holograma', 'wireframe'].map((modo) => (
-            <button
-              key={modo}
-              onClick={() => setModoVisualizacao(modo)}
-              style={{
-                padding: '5px 10px', borderRadius: '8px',
-                border: '1px solid #00f0ff',
-                backgroundColor: modoVisualizacao === modo ? '#00f0ff' : 'rgba(2, 6, 23, 0.72)',
-                color: modoVisualizacao === modo ? '#020617' : '#e0f2fe',
-                fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer', backdropFilter: 'blur(10px)'
-              }}
-            >
-              🌐 {modo.toUpperCase()}
-            </button>
-          ))}
-          <button
-            onClick={() => setRotasAtivas(!rotasAtivas)}
-            style={{
-              padding: '5px 10px', borderRadius: '8px',
-              border: '1px solid #38bdf8',
-              backgroundColor: rotasAtivas ? 'rgba(2, 132, 199, 0.85)' : 'rgba(2, 6, 23, 0.72)',
-              color: '#fff', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer', backdropFilter: 'blur(10px)'
-            }}
-          >
-            {rotasAtivas ? '🛰️ Rotas: ON' : '🛰️ Rotas: OFF'}
-          </button>
-        </div>
-
-        {/* Filtro de Categorias do Globo */}
-        <div style={{ position: 'absolute', bottom: '12px', left: '14px', display: 'flex', gap: '5px', flexWrap: 'wrap', zIndex: 20 }}>
-          {[
-            { label: 'Todos', val: 'todos' },
-            { label: 'Servidor', val: 'Servidor' },
-            { label: 'Oceano', val: 'Oceano' },
-            { label: 'Nuclear', val: 'Nuclear' },
-            { label: 'Solar', val: 'Solar' },
-            { label: '5G/6G', val: '5G/6G' },
-            { label: 'Hospital', val: 'Hospital' },
-            { label: 'Espacial', val: 'Espacial' }
-          ].map((f) => (
-            <button
-              key={f.val}
-              onClick={() => setFiltroCategoria(f.val)}
-              style={{
-                padding: '4px 8px', borderRadius: '6px',
-                border: '1px solid rgba(0, 240, 255, 0.5)',
-                backgroundColor: filtroCategoria === f.val ? '#00f0ff' : 'rgba(15, 23, 42, 0.78)',
-                color: filtroCategoria === f.val ? '#020617' : '#bae6fd',
-                fontSize: '9px', fontWeight: 'bold', cursor: 'pointer'
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Cartão de Estação Selecionada no Globo */}
-        {estacaoSelecionada && (
-          <div style={{
-            position: 'absolute', top: '12px', right: '14px', width: '275px', zIndex: 25,
-            backgroundColor: 'rgba(15, 23, 42, 0.86)', backdropFilter: 'blur(16px)',
-            border: '1.5px solid #00f0ff', borderRadius: '14px', padding: '12px', color: '#f8fafc'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-              <strong style={{ fontSize: '11px', color: '#00f0ff' }}>{estacaoSelecionada.nome}</strong>
-              <button onClick={() => setEstacaoSelecionada(null)} style={{ background: 'none', border: 'none', color: '#f87171', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
-            </div>
-            <div style={{ fontSize: '9.5px', color: '#cbd5e1', marginBottom: '4px' }}>{estacaoSelecionada.categoria}</div>
-            <div style={{ fontSize: '9px', color: '#38bdf8', marginBottom: '6px' }}>
-              🔐 {estacaoSelecionada.ipCriptografado} • {estacaoSelecionada.trabalho}
-            </div>
-            <a href={estacaoSelecionada.urlExterna} target="_blank" rel="noreferrer" style={{ fontSize: '9.5px', color: '#fde047', textDecoration: 'underline', fontWeight: 'bold' }}>
-              Abrir coordenadas no Google Maps ➔
-            </a>
-          </div>
-        )}
-      </section>
-
-      {/* 4. ÁREA PRINCIPAL: CHAT G-AGI + PERGUNTAS RÁPIDAS + TERMINAL UNIX + CONTAS & REDES */}
-      <main style={{
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        gap: '14px', padding: '16px', maxWidth: '1440px', width: '100%',
-        margin: '0 auto', boxSizing: 'border-box'
-      }}>
-        {/* Coluna Esquerda: Chat G-AGI & Perguntas Rápidas */}
-        <div style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.78)', backdropFilter: 'blur(20px)',
-          border: '1.5px solid #00f0ff', borderRadius: '16px', padding: '14px',
-          display: 'flex', flexDirection: 'column', gap: '10px'
-        }}>
-          <h2 style={{ margin: 0, fontSize: '13px', color: '#0284c7' }}>
-            🤖 NÚCLEO CONVERSACIONAL G-AGI (EMANUEL.OS v7.0)
-          </h2>
-
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            {perguntasRapidas.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => handleEnviarComando(p)}
-                style={{
-                  padding: '5px 8px', borderRadius: '8px', border: '1px solid #bae6fd',
-                  backgroundColor: '#f0f9ff', color: '#0284c7', fontSize: '9px',
-                  fontWeight: 'bold', cursor: 'pointer'
-                }}
-              >
-                ⚡ {p}
-              </button>
-            ))}
-          </div>
-
-          <div style={{
-            flex: 1, minHeight: '160px', maxHeight: '240px', overflowY: 'auto',
-            backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px',
-            padding: '10px', display: 'flex', flexDirection: 'column', gap: '6px'
-          }}>
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                style={{
-                  alignSelf: m.sender === 'usuario' ? 'flex-end' : 'flex-start',
-                  maxWidth: '88%', padding: '7px 10px', borderRadius: '10px',
-                  fontSize: '10.5px', lineHeight: 1.35,
-                  backgroundColor: m.sender === 'usuario' ? '#0284c7' : '#ffffff',
-                  color: m.sender === 'usuario' ? '#ffffff' : '#0f172a',
-                  border: m.sender === 'usuario' ? 'none' : '1px solid #bae6fd'
-                }}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleEnviarComando(input);
-            }}
-            style={{ display: 'flex', gap: '6px' }}
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Digite um comando para o núcleo G-AGI..."
-              style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #00f0ff', fontSize: '11px', outline: 'none' }}
-            />
-            <button
-              type="submit"
-              style={{ padding: '9px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#0284c7', color: '#fff', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}
-            >
-              Enviar
-            </button>
-          </form>
-
-          <UnixTerminalCanvas />
-        </div>
-
-        {/* Coluna Central: Mensageria, Google Meet & Captura */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <DispatcherMensagensNumeros addLog={addLog} />
-          <GoogleMeetAvatarManager addLog={addLog} />
-          <FormularioCapturaEmanuelOS />
-        </div>
-
-        {/* Coluna Direita: Contas Nuvem, Redes Sociais, Bitcoin, Cloudflare & Logs */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.78)', backdropFilter: 'blur(20px)',
-            border: '1.5px solid #00f0ff', borderRadius: '14px', padding: '14px'
-          }}>
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#0284c7' }}>
-              ☁️ CONTAS DE NUVEM & REDES OFICIAIS
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '10px' }}>
-              {Object.entries(servicosNuvemEmail).map(([key, info]) => (
-                <div key={key} style={{ backgroundColor: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '7px', fontSize: '9px' }}>
-                  <strong style={{ color: '#0284c7', textTransform: 'uppercase' }}>{key}</strong>
-                  <div style={{ color: '#334155', wordBreak: 'break-all' }}>{info.conta}</div>
-                  <div style={{ color: '#16a34a', fontWeight: 'bold' }}>{info.espaco}</div>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {links3D.map((lnk) => (
-                <a
-                  key={lnk.id}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    padding: '5px 8px', borderRadius: '8px', backgroundColor: '#ffffff',
-                    border: '1px solid #7dd3fc', color: '#0284c7', fontSize: '9px',
-                    fontWeight: 'bold', textDecoration: 'none'
-                  }}
-                >
-                  {lnk.icone} {lnk.titulo}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <BitcoinAnalysisPanel />
-          <CloudflareWorkerDeployer addLog={addLog} />
-
-          {mostrarBotaoEm && (
-            <div style={{ backgroundColor: 'rgba(255,255,255,0.8)', border: '1.5px solid #00f0ff', borderRadius: '14px', padding: '12px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ fontSize: '11px', color: '#0284c7' }}>⚙️ MÓDULO EM AGENT</strong>
-                <button
-                  onClick={() => setMostrarPainelEm(!mostrarPainelEm)}
-                  style={{ padding: '5px 10px', borderRadius: '6px', border: 'none', backgroundColor: '#0284c7', color: '#fff', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  {mostrarPainelEm ? 'Ocultar Painel' : 'Abrir Painel EM'}
-                </button>
-              </div>
-              {mostrarPainelEm && <AgentPanelModule />}
-            </div>
-          )}
-
-          <div style={{
-            backgroundColor: '#0f172a', color: '#38bdf8', borderRadius: '12px',
-            padding: '10px', fontFamily: 'monospace', fontSize: '9.5px', maxHeight: '140px', overflowY: 'auto'
-          }}>
-            <div style={{ fontWeight: 'bold', color: '#00f0ff', marginBottom: '4px' }}>📜 LOGS DO SISTEMA:</div>
-            {logs.map((l, i) => (
-              <div key={i}>{l}</div>
-            ))}
-          </div>
-        </div>
-      </main>
-
-      {/* 5. DOIS BOTÕES FLUTUANTES ARRASTÁVEIS COM A CARA DO ROBOTOC & VEGATOCNYX + CHAT IA */}
+      {/* 🤖💖 DOIS BOTÕES FLUTUANTES ARRASTÁVEIS COM A CARA DO ROBOTOC & VEGATOCNYX + CHAT IA */}
       <BotaoFlutuanteCaraRobo
         tipo="robotoc"
-        titulo="ROBOTOC 3D"
+        titulo="Robotoc 3D"
         corBorda="#00f0ff"
         corDestaque="#0284c7"
         posicaoInicial={{ x: 18, y: 120 }}
         perguntasPreProgramadas={PERGUNTAS_PRE_PROGRAMADAS_ROBOTOC}
-        motorIA={motorIAFlutuante}
+        motorIA={robotocEngine}
         onLog={addLog}
       />
-
       <BotaoFlutuanteCaraRobo
         tipo="vegatocnyx"
-        titulo="VEGATOCNYX 3D"
+        titulo="Vegatocnyx 3D"
         corBorda="#ec4899"
-        corDestaque="#db2777"
+        corDestaque="#be185d"
         posicaoInicial={{ x: 18, y: 205 }}
         perguntasPreProgramadas={PERGUNTAS_PRE_PROGRAMADAS_VEGATOCNYX}
-        motorIA={motorIAFlutuante}
+        motorIA={robotocEngine}
         onLog={addLog}
       />
 
-      {/* 6. SIDEBAR LATERAL DE NOTAS & LIXEIRA 3D */}
-      <MiniRobotocSidebarNotes addLogTerminal={addLog} />
+      {/* Top Navigation & System Header */}
+      <header style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)', backdropFilter: 'blur(22px) saturate(160%)', borderBottom: '2px solid #00f0ff', padding: '10px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 100, flexWrap: 'wrap', gap: '8px', boxShadow: '0 4px 20px rgba(0, 240, 255, 0.15), inset 0 1px 0 rgba(255,255,255,0.65)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <strong style={{ color: '#0284c7', fontSize: '15px', fontWeight: '900' }}>EMANUEL.OS v7.0</strong>
+          <span style={{ fontSize: '9px', backgroundColor: '#22c55e', color: '#000', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>● ONLINE</span>
+          <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>🤖 {roboName} & VEGATOCNYX 3D</span>
+          <Link href="/sombrarobotocvegatocnyx" style={{ fontSize: '10px', backgroundColor: '#f0f9ff', border: '1px solid #0284c7', color: '#0284c7', padding: '3px 9px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold' }}>
+            🌑 Sombra Robotoc & Vegatocnyx
+          </Link>
+        </div>
 
-      {/* 7. MODAIS E PAINÉIS AVANÇADOS */}
-      {miniAssistantAberto && <MiniRobotocAssistant3D onClose={() => setMiniAssistantAberto(false)} />}
-      {devPanelAberto && (
-        <WindowDevPanelRobotoc
-          onClose={() => setDevPanelAberto(false)}
-          onRequestBluetooth={() => {
-            setDestacarBluetooth(true);
-            setAndroidHUDAberto(true);
-          }}
-        />
-      )}
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            onClick={() => setNeveAtiva(!neveAtiva)}
+            style={{ backgroundColor: neveAtiva ? '#0284c7' : '#f1f5f9', color: neveAtiva ? '#fff' : '#0f172a', border: '1px solid #0284c7', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            ❄️ Neve 3D: {neveAtiva ? 'ON' : 'OFF'}
+          </button>
+          <button
+            onClick={() => setNoiteFelizAtiva(!noiteFelizAtiva)}
+            style={{ backgroundColor: noiteFelizAtiva ? '#16a34a' : '#f1f5f9', color: noiteFelizAtiva ? '#fff' : '#0f172a', border: '1px solid #16a34a', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            🎶 Noite Feliz: {noiteFelizAtiva ? 'ON' : 'OFF'}
+          </button>
+          <button
+            onClick={() => setPresépioModalAtivo(true)}
+            style={{ backgroundColor: '#b45309', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            🎄 Presépio 3D
+          </button>
+          <button
+            onClick={() => setChurrascoModalAtivo(true)}
+            style={{ backgroundColor: '#ea580c', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            🍖 Churrasco Natal 3D
+          </button>
+          <button
+            onClick={() => setSmartTVModalAtivo(true)}
+            style={{ backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            📺 Smart TV 3D
+          </button>
 
-      <AndroidHUDPanel open={androidHUDAberto} onClose={() => setAndroidHUDAberto(false)}>
-        <RobotocGear
-          highlightGear={destacarBluetooth}
-          onConnectGear={(tipo, ativo) => addLog(`[ROBOTOC GEAR] ${tipo.toUpperCase()} -> ${ativo ? 'CONECTADO' : 'DESCONECTADO'}`)}
-        />
-        <MotionTracker />
-        <RobotocNeuralThoughtPanel addLog={addLog} />
-      </AndroidHUDPanel>
+          <button onClick={() => setJogo3DAtivo(true)} style={{ backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>🎮 Jogo 3D</button>
+          <button onClick={() => setYugiohAtivo(true)} style={{ backgroundColor: '#ec4899', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>🃏 Yu-Gi-Oh! 3D</button>
 
-      {creatorStudioAberto && <EMCreatorStudio onClose={() => setCreatorStudioAberto(false)} />}
-      {jogoEspacial3DAberto && <JogoEspacial3D onClose={() => setJogoEspacial3DAberto(false)} />}
-      {yugiohGameAberto && <YugiohDuelLinksModal onClose={() => setYugiohGameAberto(false)} />}
+          <button onClick={() => setVitrineAtiva(!vitrineAtiva)} style={{ backgroundColor: vitrineAtiva ? '#0284c7' : '#f1f5f9', color: vitrineAtiva ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>🛍️ Vitrine</button>
+          <button onClick={() => setHologramaAtivo(!hologramaAtivo)} style={{ backgroundColor: hologramaAtivo ? '#0284c7' : '#f1f5f9', color: hologramaAtivo ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>🌀 Holograma</button>
+          <button onClick={() => setDancaAtiva(!dancaAtiva)} style={{ backgroundColor: dancaAtiva ? '#0284c7' : '#f1f5f9', color: dancaAtiva ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>💃 Dança</button>
+          <button onClick={() => setDevSplitAtivo(!devSplitAtivo)} style={{ backgroundColor: devSplitAtivo ? '#0284c7' : '#f1f5f9', color: devSplitAtivo ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>💻 Dev</button>
+          <button onClick={() => setAndroidHudAtivo(!androidHudAtivo)} style={{ backgroundColor: androidHudAtivo ? '#0284c7' : '#f1f5f9', color: androidHudAtivo ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>📱 Android</button>
+          <button onClick={() => setCreatorStudioAtivo(!creatorStudioAtivo)} style={{ backgroundColor: creatorStudioAtivo ? '#0284c7' : '#f1f5f9', color: creatorStudioAtivo ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>📊 Studio</button>
+          <button onClick={() => setMiniRobotocAtivo(!miniRobotocAtivo)} style={{ backgroundColor: miniRobotocAtivo ? '#0284c7' : '#f1f5f9', color: miniRobotocAtivo ? '#fff' : '#0f172a', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '5px 8px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }}>🤖 IA 3D</button>
+        </div>
+      </header>
 
-      {presépioAberto && (
+      {/* 15 Maps Selector Ribbon */}
+      <nav style={{ backgroundColor: 'rgba(255, 255, 255, 0.65)', backdropFilter: 'blur(20px) saturate(150%)', borderBottom: '1px solid #e2e8f0', padding: '8px 16px', display: 'flex', gap: '4px', overflowX: 'auto', alignItems: 'center', flexWrap: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }}>
+        <span style={{ fontSize: '9px', color: '#0284c7', fontWeight: 'bold', marginRight: '6px', whiteSpace: 'nowrap' }}>15 MAPAS:</span>
+        {[
+          { id: 'terrestre', label: '🌐 Terrestre' },
+          { id: 'orkut', label: '👥 Orkut' },
+          { id: 'espacial', label: '🚀 Espacial' },
+          { id: 'ressonancia', label: '💓 Ressonância' },
+          { id: 'patologia', label: '🦠 Patologia' },
+          { id: 'ia3d', label: '🤖 IA 3D' },
+          { id: 'antiguidades', label: '🏺 Antiguidades' },
+          { id: 'quantico', label: '⚛️ Quântico' },
+          { id: 'aeroespacial', label: '🛰️ Aeroespacial' },
+          { id: 'eleicoes', label: '🗳️ Eleições 2026 3D' },
+          { id: 'pg_matematico', label: '🔢 PG Matemático 3D' },
+          { id: 'agroflorestal', label: '🌳 Agroflorestal 3D' },
+          { id: 'cidades_inteligentes', label: '🏙️ Cidades Inteligentes Futurístico 3D' },
+          { id: 'conserto_equipamentos', label: '🔧 Conserto Equipamentos 3D' },
+          { id: 'projeto_primos_esmola', label: '🤝 Projeto Primos 2 Esmola Conjunto' }
+        ].map(m => (
+          <button
+            key={m.id}
+            onClick={() => setMapaAtivo(m.id)}
+            style={{
+              padding: '5px 8px', backgroundColor: mapaAtivo === m.id ? '#0284c7' : 'rgba(255, 255, 255, 0.72)',
+              border: '1px solid #cbd5e1', borderRadius: '6px', color: mapaAtivo === m.id ? '#fff' : '#0f172a',
+              fontSize: '9px', fontWeight: 'bold', cursor: 'pointer', whiteSpace: 'nowrap'
+            }}
+          >
+            {m.label}
+          </button>
+        ))}
+        <Link href="/sombrarobotocvegatocnyx" style={{ padding: '5px 8px', backgroundColor: '#0f172a', border: '1px solid #38bdf8', borderRadius: '6px', color: '#38bdf8', fontSize: '9px', fontWeight: 'bold', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          🌑 sombra-robotoc-vegatocnyx
+        </Link>
+      </nav>
+
+      {/* Main Content Workspace */}
+      <div style={{ display: 'flex', flexGrow: 1, overflow: 'hidden', position: 'relative' }}>
+        <div style={{ flex: devSplitAtivo ? '0 0 50%' : 1, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+
+          <div style={{ height: '65vh', width: '100%', position: 'relative' }}>
+            <div ref={mountRef} style={{ width: '100%', height: '100%' }} />
+
+            <div style={{ position: 'absolute', bottom: '10px', left: '10px', right: '10px', backgroundColor: 'rgba(255, 255, 255, 0.78)', backdropFilter: 'blur(20px) saturate(160%)', border: '1px solid #00f0ff', borderRadius: '10px', padding: '8px 12px', color: '#0f172a', fontSize: '10px', pointerEvents: 'none', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.65)' }}>
+              <strong style={{ color: '#0284c7' }}>MAPA ATIVO: {mapaAtivo.toUpperCase()}</strong> • ❄️ Neve 3D • 🛷 Trenó • 🐕⚽🏀 Cachorro Robótico & Bolas/Travinha • 🐱🎄 Vegatocnyx-Cat • 🎄✝️ Presépio Religioso
+            </div>
+
+            {mapaAtivo === 'conserto_equipamentos' && (
+              <div style={{ position: 'absolute', top: '12px', left: '12px', maxWidth: '340px', backgroundColor: 'rgba(255, 255, 255, 0.88)', border: '2px solid #0284c7', borderRadius: '14px', padding: '12px', boxShadow: '0 8px 25px rgba(2,132,199,0.2)', backdropFilter: 'blur(16px)' }}>
+                <strong style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '4px' }}>🔧 MAPA 3D: CONSERTO DE EQUIPAMENTOS</strong>
+                <p style={{ margin: 0, fontSize: '9.5px', color: '#334155', lineHeight: '1.35' }}>
+                  Diagnóstico tridimensional de hardware, circuitos, placas de energia, sensores robóticos e recalibração de precisão.
+                </p>
+              </div>
+            )}
+
+            {mapaAtivo === 'projeto_primos_esmola' && (
+              <div style={{ position: 'absolute', top: '12px', left: '12px', width: '360px', maxWidth: 'calc(100% - 24px)', backgroundColor: 'rgba(255, 255, 255, 0.90)', border: '2px solid #eab308', borderRadius: '14px', padding: '12px', boxShadow: '0 10px 30px rgba(234,179,8,0.25)', backdropFilter: 'blur(18px)' }}>
+                <strong style={{ fontSize: '11px', color: '#b45309', display: 'block' }}>🤝 MAPA: PROJETO PRIMOS 2 ESMOLA CONJUNTO</strong>
+                <span style={{ fontSize: '9px', color: '#475569', display: 'block', marginBottom: '6px' }}>
+                  Criado por <strong>Emanuel ART</strong> & <strong>Jef primos</strong> • Limite: <strong>$0.10/dia</strong> • Saque bloqueado até a meta recorde
+                </span>
+
+                <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fde047', borderRadius: '10px', padding: '8px', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontWeight: 'bold', color: '#92400e' }}>
+                    <span>Cofre Atual: ${cofreTotalEsmola.toFixed(2)}</span>
+                    <span>Meta: ${metaRecordeEsmola.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  <div style={{ fontSize: '8.5px', color: '#64748b', marginTop: '2px' }}>
+                    Último registro: {ultimoDoador} • Divisão igualitária ao atingir a meta recorde
+                  </div>
+                </div>
+
+                <form onSubmit={handleDoarEsmola} style={{ display: 'flex', gap: '5px', marginBottom: '6px', flexWrap: 'wrap' }}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    max="0.10"
+                    value={valorDoacao}
+                    onChange={(e) => setValorDoacao(e.target.value)}
+                    style={{ width: '68px', padding: '6px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '10px', fontWeight: 'bold' }}
+                  />
+                  <select
+                    value={metodoPagamento}
+                    onChange={(e) => setMetodoPagamento(e.target.value)}
+                    style={{ flex: 1, padding: '6px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '9.5px', fontWeight: 'bold' }}
+                  >
+                    <option value="PIX">PIX</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="GiftCard">GiftCard</option>
+                  </select>
+                  <button
+                    type="submit"
+                    style={{ padding: '6px 10px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '9.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    + Doar ($0.10 máx)
+                  </button>
+                </form>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '8.5px', color: '#b91c1c', fontWeight: 'bold' }}>🔒 Saque bloqueado para todos</span>
+                  <button
+                    type="button"
+                    onClick={handleTentativaSaqueBloqueada}
+                    style={{ padding: '4px 8px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '8.5px', fontWeight: 'bold', cursor: 'pointer' }}
+                  >
+                    Tentar Sacar
+                  </button>
+                </div>
+
+                <div style={{ maxHeight: '58px', overflowY: 'auto', fontSize: '8.5px', color: '#334155', backgroundColor: '#f8fafc', padding: '5px 8px', borderRadius: '6px' }}>
+                  {historicoDoacoes.map((d, i) => (
+                    <div key={i}>• {d.hora} — {d.autor} enviou ${d.valor} ({d.metodo})</div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {mapaAtivo === 'espacial' && (
+              <div style={{ position: 'absolute', top: '12px', right: '12px', backgroundColor: 'rgba(255, 255, 255, 0.85)', border: '1px solid #00f0ff', borderRadius: '10px', padding: '8px', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 10, backdropFilter: 'blur(12px)' }}>
+                <span style={{ fontSize: '8px', color: '#0284c7', fontWeight: 'bold' }}>CONTROLES ESPACIAIS:</span>
+                <button onClick={() => setTipoEspaco3D('sistemasolar')} style={{ padding: '4px 8px', backgroundColor: tipoEspaco3D === 'sistemasolar' ? '#0284c7' : '#fff', color: tipoEspaco3D === 'sistemasolar' ? '#fff' : '#0284c7', border: '1px solid #0284c7', borderRadius: '4px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>🌞 Sistema Solar</button>
+                <button onClick={() => setAnimacoesEspacoAtivas(!animacoesEspacoAtivas)} style={{ padding: '4px 8px', backgroundColor: animacoesEspacoAtivas ? '#22c55e' : '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>{animacoesEspacoAtivas ? '⏸ Pausar Órbitas' : '▶ Retomar Órbitas'}</button>
+              </div>
+            )}
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: '9px', color: '#0284c7', fontWeight: 'bold' }}>ATALHOS:</span>
+              <button onClick={() => handleOpenExternalModule('robotoc')} style={{ padding: '4px 8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', color: '#0284c7', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>🤖 Robotoc</button>
+              <button onClick={() => handleOpenExternalModule('vegatocnyx')} style={{ padding: '4px 8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', color: '#ec4899', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>✨ Vegatocnyx</button>
+              <Link href="/sombrarobotocvegatocnyx" style={{ padding: '4px 8px', backgroundColor: '#0f172a', border: '1px solid #38bdf8', borderRadius: '6px', color: '#38bdf8', fontSize: '9px', fontWeight: 'bold', textDecoration: 'none' }}>🌑 Sombra Robotoc & Vegatocnyx</Link>
+              <button onClick={() => setPresépioModalAtivo(true)} style={{ padding: '4px 8px', backgroundColor: '#fef3c7', border: '1px solid #d97706', borderRadius: '6px', color: '#92400e', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>🎄 Presépio Religioso 3D</button>
+              <button onClick={() => setChurrascoModalAtivo(true)} style={{ padding: '4px 8px', backgroundColor: '#ffedd5', border: '1px solid #ea580c', borderRadius: '6px', color: '#9a3412', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>🍖 Churrasco Natal 3D</button>
+              <button onClick={() => setSmartTVModalAtivo(true)} style={{ padding: '4px 8px', backgroundColor: '#dbeafe', border: '1px solid #2563eb', borderRadius: '6px', color: '#1d4ed8', fontSize: '9px', fontWeight: 'bold', cursor: 'pointer' }}>📺 Smart TV 3D (Netflix / Max / Crunchyroll)</button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)', border: '1px solid #00f0ff', borderRadius: '14px', padding: '12px', display: 'flex', flexDirection: 'column', height: '260px', backdropFilter: 'blur(20px) saturate(150%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>💬 CHAT INTELIGÊNCIA G-AGI</span>
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    <button onClick={() => setActiveBotType('robotoc')} style={{ padding: '2px 6px', fontSize: '8px', backgroundColor: activeBotType === 'robotoc' ? '#0284c7' : '#e2e8f0', color: activeBotType === 'robotoc' ? '#fff' : '#0f172a', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Robotoc</button>
+                    <button onClick={() => setActiveBotType('vegatocnyx')} style={{ padding: '2px 6px', fontSize: '8px', backgroundColor: activeBotType === 'vegatocnyx' ? '#ec4899' : '#e2e8f0', color: activeBotType === 'vegatocnyx' ? '#fff' : '#0f172a', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Vegatocnyx</button>
+                  </div>
+                </div>
+
+                <div style={{ flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' }}>
+                  {chatMessages.map((m, idx) => (
+                    <div key={idx} style={{ backgroundColor: m.sender === 'user' ? '#e0f2fe' : '#f8fafc', padding: '6px 10px', borderRadius: '8px', fontSize: '10.5px', alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', color: '#0f172a', border: '1px solid #e2e8f0' }}>
+                      {m.text}
+                    </div>
+                  ))}
+                </div>
+
+                <form onSubmit={handleChatSubmit} style={{ display: 'flex', gap: '6px' }}>
+                  <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="Pergunte sobre mapas, robôs ou sistema..." style={{ flex: 1, padding: '8px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', color: '#0f172a', fontSize: '10px', outline: 'none' }} />
+                  <button type="submit" style={{ padding: '8px 12px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>Enviar</button>
+                </form>
+              </div>
+
+              <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)', border: '1px solid #00f0ff', borderRadius: '14px', padding: '12px', display: 'flex', flexDirection: 'column', height: '260px', backdropFilter: 'blur(20px) saturate(150%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }}>
+                <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>💻 CONSOLE DO SISTEMA</span>
+                <div style={{ flexGrow: 1, overflowY: 'auto', fontSize: '9.5px', color: '#0284c7', fontFamily: 'monospace', marginBottom: '8px', backgroundColor: '#f8fafc', padding: '8px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  {terminalLogs.map((l, idx) => <div key={idx} style={{ margin: '2px 0' }}>{l}</div>)}
+                </div>
+                <form onSubmit={handleTerminalCmd} style={{ display: 'flex', gap: '6px' }}>
+                  <input type="text" value={terminalInput} onChange={(e) => setTerminalInput(e.target.value)} placeholder="Digite 'help', 'mapas', 'esmola', 'noitefeliz', 'presepio', 'churrasco', 'tv'..." style={{ flex: 1, padding: '8px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', color: '#0f172a', fontSize: '10px', outline: 'none', fontFamily: 'monospace' }} />
+                  <button type="submit" style={{ padding: '8px 12px', backgroundColor: '#0284c7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '10px', cursor: 'pointer' }}>Run</button>
+                </form>
+              </div>
+
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+              <AgentPanelModule />
+              <RobotocGear onConnectGear={(t, s) => addLog(`[GEAR] ${t}: ${s ? 'Conectado' : 'Desconectado'}`)} highlightGear={highlightGear} />
+              <MotionTracker />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+              <DispatcherMensagensNumeros addLog={addLog} />
+              <RobotocNeuralThoughtPanel addLog={addLog} />
+              <GoogleMeetAvatarManager addLog={addLog} />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+              <FormularioCapturaEmanuelOS />
+              <BitcoinAnalysisPanel />
+              <UnixTerminalCanvas />
+            </div>
+
+          </div>
+        </div>
+
+        {devSplitAtivo && (
+          <div style={{ flex: '0 0 50%', height: '100%', overflow: 'hidden' }}>
+            <PainelDevSplitScreen onClose={() => setDevSplitAtivo(false)} />
+          </div>
+        )}
+      </div>
+
+      {/* Modais, Overlays e Componentes Flutuantes */}
+      {jogo3DAtivo && <JogoEspacial3D onClose={() => setJogo3DAtivo(false)} />}
+      {yugiohAtivo && <YugiohDuelLinksModal onClose={() => setYugiohAtivo(false)} />}
+      {presépioModalAtivo && (
         <PresépioReligiosoNatalModal
-          onClose={() => setPresépioAberto(false)}
+          onClose={() => setPresépioModalAtivo(false)}
           noiteFelizAtiva={noiteFelizAtiva}
           setNoiteFelizAtiva={setNoiteFelizAtiva}
         />
       )}
+      {churrascoModalAtivo && (
+        <ChurrascoNatalFamilia3DModal
+          onClose={() => setChurrascoModalAtivo(false)}
+          noiteFelizAtiva={noiteFelizAtiva}
+          setNoiteFelizAtiva={setNoiteFelizAtiva}
+        />
+      )}
+      {smartTVModalAtivo && (
+        <SmartTVFuturistica3DModal
+          onClose={() => setSmartTVModalAtivo(false)}
+        />
+      )}
 
-      {holoMapAberto && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(2, 6, 23, 0.92)', backdropFilter: 'blur(12px)', zIndex: 650, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', backgroundColor: '#020617', borderBottom: '2px solid #00f0ff', color: '#fff' }}>
-            <strong style={{ color: '#00f0ff', fontSize: '14px', letterSpacing: '1px' }}>🌐 ROBOTOC & VEGATOCNYX HOLOGRAPHIC MAP 3D</strong>
-            <button onClick={() => setHoloMapAberto(false)} style={{ backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 14px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>✕ Fechar HoloMap</button>
+      {dancaAtiva && (
+        <div style={{ position: 'fixed', bottom: '20px', left: '20px', width: '320px', height: '240px', backgroundColor: 'rgba(255,255,255,0.88)', border: '2px solid #00f0ff', borderRadius: '16px', zIndex: 200, overflow: 'hidden', boxShadow: '0 0 25px rgba(0,240,255,0.2)', backdropFilter: 'blur(16px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', backgroundColor: '#f0f9ff', borderBottom: '1px solid #bae6fd' }}>
+            <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>💃 DANÇA ROBOTOC & VEGATOCNYX</span>
+            <button onClick={() => setDancaAtiva(false)} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}>✕</button>
           </div>
-          <div style={{ flexGrow: 1, width: '100%', height: '100%' }}>
+          <div style={{ width: '100%', height: 'calc(100% - 28px)' }}>
+            <DancaRobotocVegatocnyx />
+          </div>
+        </div>
+      )}
+
+      {vitrineAtiva && (
+        <div style={{ position: 'fixed', bottom: '20px', left: '350px', width: '240px', backgroundColor: 'rgba(255,255,255,0.88)', border: '2px solid #00f0ff', borderRadius: '14px', padding: '12px', zIndex: 200, color: '#0f172a', backdropFilter: 'blur(16px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>🛍️ VITRINE VIRTUAL 3D</span>
+            <button onClick={() => setVitrineAtiva(false)} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}>✕</button>
+          </div>
+          <div style={{ fontSize: '10px', color: '#475569' }}>Exposição tridimensional em tempo real dos módulos ROBOTOC e VEGATOCNYX.</div>
+        </div>
+      )}
+
+      {hologramaAtivo && (
+        <div style={{ position: 'fixed', top: '80px', right: '20px', width: '320px', height: '240px', backgroundColor: 'rgba(255,255,255,0.88)', border: '2px solid #00f0ff', borderRadius: '16px', zIndex: 200, overflow: 'hidden', backdropFilter: 'blur(16px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', backgroundColor: '#f0f9ff', borderBottom: '1px solid #bae6fd' }}>
+            <span style={{ fontSize: '10px', color: '#0284c7', fontWeight: 'bold' }}>🌀 HOLOGRAMA 3D</span>
+            <button onClick={() => setHologramaAtivo(false)} style={{ background: 'none', border: 'none', color: '#0284c7', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px' }}>✕</button>
+          </div>
+          <div style={{ width: '100%', height: 'calc(100% - 28px)' }}>
             <RobotocVegatocnyxHoloMap3D />
           </div>
         </div>
       )}
 
-      {dancaPalcoAberto && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(2, 6, 23, 0.92)', backdropFilter: 'blur(12px)', zIndex: 660, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', backgroundColor: '#020617', borderBottom: '2px solid #ec4899', color: '#fff' }}>
-            <strong style={{ color: '#ec4899', fontSize: '14px', letterSpacing: '1px' }}>💃 PALCO DE DANÇA 3D - ROBOTOC & VEGATOCNYX</strong>
-            <button onClick={() => setDancaPalcoAberto(false)} style={{ backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 14px', fontWeight: 'bold', cursor: 'pointer', fontSize: '11px' }}>✕ Fechar Palco</button>
-          </div>
-          <div style={{ flexGrow: 1, width: '100%', height: '100%' }}>
-            <DancaRobotocVegatocnyx />
-          </div>
+      <AndroidHUDPanel open={androidHudAtivo} onClose={() => setAndroidHudAtivo(false)}>
+        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px' }}>
+          <strong style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '4px' }}>⚡ Status do Kernel</strong>
+          <p style={{ margin: 0, fontSize: '10px', color: '#334155', lineHeight: '1.4' }}>Motor neural em 100% de capacidade. Múltiplos módulos sincronizados com baixa latência.</p>
         </div>
-      )}
+        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px' }}>
+          <strong style={{ fontSize: '11px', color: '#0284c7', display: 'block', marginBottom: '4px' }}>🌐 Conectividade Neural</strong>
+          <p style={{ margin: 0, fontSize: '10px', color: '#334155', lineHeight: '1.4' }}>15 Mapas Ativos Sincronizados. Telemetria em tempo real ativa.</p>
+        </div>
+      </AndroidHUDPanel>
+
+      {creatorStudioAtivo && <EMCreatorStudio onClose={() => setCreatorStudioAtivo(false)} />}
+      {miniRobotocAtivo && <MiniRobotocAssistant3D onClose={() => setMiniRobotocAtivo(false)} />}
+
+      <MiniRobotocSidebarNotes addLogTerminal={addLog} />
     </div>
   );
 }
