@@ -24,7 +24,8 @@ const TEMAS_MAPA = {
   agroflorestal: { corPrimaria: '#22c55e', corSecundaria: '#84cc16', geometria: 'dodecahedron' },
   cidades_inteligentes: { corPrimaria: '#0284c7', corSecundaria: '#00f0ff', geometria: 'box' },
   conserto_equipamentos: { corPrimaria: '#f97316', corSecundaria: '#38bdf8', geometria: 'torus' },
-  projeto_primos_esmola: { corPrimaria: '#eab308', corSecundaria: '#22c55e', geometria: 'sphere' }
+  projeto_primos_esmola: { corPrimaria: '#eab308', corSecundaria: '#22c55e', geometria: 'sphere' },
+  transdutor_3d: { corPrimaria: '#00f0ff', corSecundaria: '#f59e0b', geometria: 'icosahedron' }
 };
 
 function criarMalhaFuturista(tipo, corHex) {

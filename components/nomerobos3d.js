@@ -16,7 +16,8 @@ export const MAPAS_15_ROBOS = [
     { id: 'agroflorestal', label: '🌳 Agroflorestal 3D', href: '/mapaagroflorestal', hrefOficial: '/mapaagroflorestal', hrefFuturistico: '/mapa-futuristico/agroflorestal', robotName: 'Vegatocnyx', resumo: 'Biomas, manejo sustentável e sistemas agroflorestais.' },
     { id: 'cidades_inteligentes', label: '🏙️ Cidades Inteligentes Futurístico 3D', href: '/cidadesinteligentesfuturistico', hrefOficial: '/cidadesinteligentesfuturistico', hrefFuturistico: '/mapa-futuristico/cidades_inteligentes', robotName: 'Robotoc', resumo: 'Infraestrutura urbana, mobilidade e redes inteligentes.' },
     { id: 'conserto_equipamentos', label: '🔧 Conserto Equipamentos 3D', href: '/consertodeequipamentos', hrefOficial: '/consertodeequipamentos', hrefFuturistico: '/mapa-futuristico/conserto_equipamentos', robotName: 'Vegatocnyx', resumo: 'Diagnóstico e manutenção 3D de equipamentos.' },
-    { id: 'projeto_primos_esmola', label: '🤝 Projeto Primos 2 Esmola Conjunto', href: '/projetoprimos2esmolaconjunto', hrefOficial: '/projetoprimos2esmolaconjunto', hrefFuturistico: '/mapa-futuristico/projeto_primos_esmola', robotName: 'Robotoc', resumo: 'Cofre coletivo Emanuel ART & Jef primos com meta recorde.' }
+    { id: 'projeto_primos_esmola', label: '🤝 Projeto Primos 2 Esmola Conjunto', href: '/projetoprimos2esmolaconjunto', hrefOficial: '/projetoprimos2esmolaconjunto', hrefFuturistico: '/mapa-futuristico/projeto_primos_esmola', robotName: 'Robotoc', resumo: 'Cofre coletivo Emanuel ART & Jef primos com meta recorde.' },
+    { id: 'transdutor_3d', label: '⚡ Transdutor Quântico 3D', href: '/mapa-transdutor', hrefOficial: '/mapa-transdutor', hrefFuturistico: '/mapa-futuristico/transdutor_3d', robotName: 'Robotoc', resumo: 'Conversão futurista 3D de energia, sinais eletrônicos e magnitudes físicas.' }
 ];
 
 function detectarMapaPorElemento(el) {

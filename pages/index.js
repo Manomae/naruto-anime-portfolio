@@ -9,6 +9,7 @@ import { autoCompleterEngine } from '../components/palavrasAutoComplemento';
 import { RoboChestNameManager } from '../components/nomerobos3d';
 import RobotocVegatocnyxHoloMap3D from '../components/RobotocVegatocnyxHoloMap3D';
 import DancaRobotocVegatocnyx from '../components/dancarobotocvegatocnyx';
+import ExpansaoTechLeadersNatal3D from '../components/ExpansaoTechLeadersNatal3D';
 
 // Importação do Módulo de Inteligência Robotoc (Microfone Futurístico & buscarobotoc)
 import { InteligenciaRobotocVegatocnyx } from '../components/InteligenciaRobotocVegatocnyx';
@@ -5129,6 +5130,7 @@ export default function EmanuelOSPortal() {
       {miniRobotocAtivo && <MiniRobotocAssistant3D onClose={() => setMiniRobotocAtivo(false)} />}
 
       <MiniRobotocSidebarNotes addLogTerminal={addLog} />
+      <ExpansaoTechLeadersNatal3D />
     </div>
   );
 }
